@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pengaturan - ExpenSave</title>
+    
+    <!-- Favicon Base64 (inline) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/dark-mode.js"></script>
+    
+       <style>
+    /* Hanya ini yang dibutuhkan di settings.html */
+    .settings-page {
+        padding: var(--space-md);
+    }
+    
+    /* Toast khusus untuk settings (optional) */
+    .settings-toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        color: white;
+        border-radius: 8px;
+        z-index: 1000;
+        animation: settingsToastFade 3s;
+        display: none;
+    }
+    
+    .settings-toast.show {
+        display: block;
+    }
+    
+    @keyframes settingsToastFade {
+        0% { opacity: 0; transform: translateY(20px); }
+        10% { opacity: 1; transform: translateY(0); }
+        90% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(20px); }
+    }
+</style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="icon-btn" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+            <div class="header-right">
+                <h3 style="margin: 0; font-weight: 600;">Pengaturan</h3>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <br>
+            <!-- Backup & Restore -->
+            <section class="settings-section">
+                <div class="backup-section">
+                    <h3 class="backup-title">
+                        <i class="fas fa-database"></i> Backup & Restore
+                    </h3>
+                    <p class="backup-description">
+                        Backup data pengeluaran Anda untuk mencegah kehilangan data
+                    </p>
+                    
+                    <div class="backup-info">
+                        <div class="info-row">
+                            <span class="info-label">Total Transaksi:</span>
+                            <span class="info-value" id="totalTransactions">0</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Ukuran Data:</span>
+                            <span class="info-value" id="dataSize">0 KB</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Backup Terakhir:</span>
+                            <span class="info-value" id="lastBackup">Belum pernah</span>
+                        </div>
+                    </div>
+                    
+                    <div class="backup-buttons">
+                        <button class="backup-btn" id="backupData">
+                            <i class="fas fa-download"></i> Backup
+                        </button>
+                        <button class="backup-btn" id="restoreData">
+                            <i class="fas fa-upload"></i> Restore
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tampilan -->
+            <section class="settings-section">
+                <h3 class="section-title">
+                    <i class="fas fa-palette"></i> Tampilan
+                </h3>
+                <div class="settings-list">
+                    <div class="setting-item with-switch">
+                        <div class="setting-info">
+                            <div class="setting-title">Mode Gelap</div>
+                            <div class="setting-description">Ubah tampilan aplikasi ke mode gelap</div>
+                        </div>
+                        <!-- Container untuk toggle dari dark-mode.js -->
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item with-switch">
+                        <div class="setting-info">
+                            <div class="setting-title">Animasi</div>
+                            <div class="setting-description">Aktifkan animasi dan transisi</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="animationsToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Bahasa</div>
+                            <div class="setting-description">Pilih bahasa aplikasi</div>
+                        </div>
+                        <div class="setting-action">
+                            Bahasa Indonesia <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notifikasi -->
+            <section class="settings-section">
+                <h3 class="section-title">
+                    <i class="fas fa-bell"></i> Notifikasi
+                </h3>
+                <div class="settings-list">
+                    <div class="setting-item with-switch">
+                        <div class="setting-info">
+                            <div class="setting-title">Pengingat Harian</div>
+                            <div class="setting-description">Ingatkan untuk mencatat pengeluaran setiap hari</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="dailyReminderToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item with-switch">
+                        <div class="setting-info">
+                            <div class="setting-title">Notifikasi Budget</div>
+                            <div class="setting-description">Beritahu saat mendekati limit budget</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="budgetNotificationToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Waktu Pengingat</div>
+                            <div class="setting-description">Atur waktu pengingat harian</div>
+                        </div>
+                        <div class="setting-action">
+                            20:00 <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kategori -->
+            <section class="settings-section">
+                <h3 class="section-title">
+                    <i class="fas fa-tags"></i> Kategori
+                </h3>
+                <div class="category-management">
+                    <div class="category-list" id="categoryList">
+                        <!-- Categories will be populated by JavaScript -->
+                        <div class="category-item">
+                            <div class="category-name">
+                                <i class="fas fa-utensils"></i>
+                                <span>Makan</span>
+                            </div>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-name">
+                                <i class="fas fa-car"></i>
+                                <span>Transportasi</span>
+                            </div>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-name">
+                                <i class="fas fa-film"></i>
+                                <span>Hiburan</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="add-category-form">
+                        <input type="text" 
+                               id="newCategoryInput" 
+                               class="category-input" 
+                               placeholder="Nama kategori baru">
+                        <button class="add-category-btn" id="addCategoryBtn">
+                            <i class="fas fa-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fitur Lanjutan -->
+            <section class="settings-section">
+                <h3 class="section-title">
+                    <i class="fas fa-rocket"></i> Fitur Lanjutan
+                </h3>
+                <div class="settings-list">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Multi-Mata Uang</div>
+                            <div class="setting-description">Dukung berbagai mata uang</div>
+                        </div>
+                        <div class="setting-action">
+                            <span class="pro-badge">Pro</span> <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Sync Cloud</div>
+                            <div class="setting-description">Sinkronisasi data antar perangkat</div>
+                        </div>
+                        <div class="setting-action">
+                            <span class="pro-badge">Pro</span> <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Export PDF</div>
+                            <div class="setting-description">Export laporan ke format PDF</div>
+                        </div>
+                        <div class="setting-action">
+                            <span class="pro-badge">Pro</span> <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Password Protection</div>
+                            <div class="setting-description">Lindungi aplikasi dengan password</div>
+                        </div>
+                        <div class="setting-action">
+                            <span class="pro-badge">Pro</span> <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tentang -->
+            <section class="settings-section">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i> Tentang Aplikasi
+                </h3>
+                <div class="settings-list">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Versi</div>
+                            <div class="setting-description">Versi aplikasi saat ini</div>
+                        </div>
+                        <div class="setting-action" id="appVersion">1.0.0</div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Beri Rating</div>
+                            <div class="setting-description">Beri rating aplikasi ini</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-star" style="color: #f59e0b;"></i> 5.0
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Kebijakan Privasi</div>
+                            <div class="setting-description">Baca kebijakan privasi kami</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">Bantuan & Dukungan</div>
+                            <div class="setting-description">Dapatkan bantuan dan dukungan</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Danger Zone -->
+            <section class="danger-zone">
+                <h3 class="danger-title">
+                    <i class="fas fa-exclamation-triangle"></i> Zona Bahaya
+                </h3>
+                <p class="danger-description">
+                    Tindakan ini tidak dapat dibatalkan. Semua data pengeluaran Anda akan dihapus.
+                </p>
+                <div class="danger-buttons">
+                    <button class="danger-btn export" id="exportAllData">
+                        <i class="fas fa-file-export"></i> Export Semua Data
+                    </button>
+                    <button class="danger-btn reset" id="resetData">
+                        <i class="fas fa-trash"></i> Reset Semua Data
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Statistik</span>
+            </a>
+            <a href="add-expense.html" class="nav-item">
+                <div class="nav-add-btn">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <span>Tambah</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Riwayat</span>
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Toast untuk Settings -->
+        <div class="settings-toast" id="settingsToast">
+            <div class="toast-content">
+                <i class="toast-icon"></i>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+
+        <!-- Restore Modal -->
+        <div class="modal" id="restoreModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Restore Data</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Pilih file backup untuk direstore:</p>
+                    <input type="file" id="backupFile" accept=".json,.txt" style="margin: var(--space-md) 0;">
+                    <div class="modal-actions" style="display: flex; gap: var(--space-md);">
+                        <button class="btn-secondary" id="cancelRestore">Batal</button>
+                        <button class="btn-primary" id="confirmRestore">Restore</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="assets/js/expense-service.js"></script>
+
+<script>
+    let expenseService = null;
+    let customCategories = [];
+
+    // ===== UIService UNTUK SETTINGS =====
+    const SettingsUIService = {
+        showToast: function(message, type = 'info') {
+            console.log(`${type}: ${message}`);
+            
+            // Remove existing toasts
+            const existingToasts = document.querySelectorAll('.settings-toast');
+            existingToasts.forEach(toast => toast.remove());
+            
+            // Create toast
+            const toast = document.createElement('div');
+            toast.className = `settings-toast ${type}`;
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                background: ${type === 'error' ? '#ef4444' : type === 'success' ? '#16a34a' : '#3b82f6'};
+                color: white;
+                border-radius: 8px;
+                z-index: 9999;
+                font-family: 'Poppins', sans-serif;
+                animation: settingsToastFade 3s;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 3000);
+        },
+        
+        showInput: function(options) {
+            return new Promise((resolve) => {
+                const value = prompt(options.message || 'Masukkan nilai:', options.defaultValue || '');
+                resolve(value);
+            });
+        },
+        
+        showConfirm: function(options) {
+            return new Promise((resolve) => {
+                const confirmed = confirm(options.message || 'Apakah Anda yakin?');
+                resolve(confirmed);
+            });
+        },
+        
+        vibrate: function(pattern) {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(pattern || [30]);
+            }
+        }
+    };
+    
+    // Add toast animation style
+    if (!document.querySelector('#settings-toast-style')) {
+        const style = document.createElement('style');
+        style.id = 'settings-toast-style';
+        style.textContent = `
+            @keyframes settingsToastFade {
+                0% { opacity: 0; transform: translateY(20px); }
+                10% { opacity: 1; transform: translateY(0); }
+                90% { opacity: 1; transform: translateY(0); }
+                100% { opacity: 0; transform: translateY(20px); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initApp();
+    });
+
+    function initApp() {
+        expenseService = new ExpenseService();
+        loadSettings();
+        loadBackupInfo();
+        loadCategories();
+        setupEventListeners();
+        
+        // Initialize dark mode toggle
+        initDarkModeToggle();
+    }
+
+    function initDarkModeToggle() {
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    if (!darkModeToggle) return;
+    
+    // Cek fungsi apa yang tersedia di darkModeManager
+    console.log('darkModeManager functions:', window.darkModeManager ? Object.keys(window.darkModeManager) : 'Not available');
+    
+    // Cek status dark mode saat ini
+    let isDarkMode = false;
+    
+    if (window.darkModeManager && typeof window.darkModeManager.getMode === 'function') {
+        // Gunakan darkModeManager jika tersedia
+        const mode = window.darkModeManager.getMode();
+        isDarkMode = mode === 'dark';
+        console.log('Dark mode from manager:', mode, 'isDark:', isDarkMode);
+    } else {
+        // Fallback: cek dari localStorage atau HTML attribute
+        const savedTheme = localStorage.getItem('theme');
+        const htmlTheme = document.documentElement.getAttribute('data-theme');
+        isDarkMode = savedTheme === 'dark' || htmlTheme === 'dark' || 
+                     document.body.classList.contains('dark-mode');
+        console.log('Dark mode from fallback:', {savedTheme, htmlTheme, isDarkMode});
+    }
+    
+    // Set initial state
+    darkModeToggle.checked = isDarkMode;
+    
+    // Add event listener
+    darkModeToggle.addEventListener('change', function(e) {
+        const isDark = e.target.checked;
+        console.log('Toggle changed to:', isDark);
+        
+        if (window.darkModeManager) {
+            // Coba berbagai cara berdasarkan fungsi yang tersedia
+            if (typeof window.darkModeManager.toggle === 'function') {
+                window.darkModeManager.toggle();
+            } 
+            else if (typeof window.darkModeManager.setMode === 'function') {
+                window.darkModeManager.setMode(isDark ? 'dark' : 'light');
+            }
+            else if (typeof window.darkModeManager.switchTheme === 'function') {
+                window.darkModeManager.switchTheme();
+            }
+            else {
+                // Jika tidak ada fungsi yang cocok, lakukan manual
+                setDarkModeManual(isDark);
+            }
+        } else {
+            // Jika darkModeManager tidak ada, lakukan manual
+            setDarkModeManual(isDark);
+        }
+        
+        SettingsUIService.showToast(`Mode gelap ${isDark ? 'diaktifkan' : 'dinonaktifkan'}`, 'info');
+        SettingsUIService.vibrate([30]);
+    });
+    
+    // Fungsi untuk set dark mode manual
+    function setDarkModeManual(isDark) {
+        console.log('Setting dark mode manually:', isDark);
+        
+        if (isDark) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.body.classList.add('dark-mode');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.body.classList.remove('dark-mode');
+            localStorage.setItem('theme', 'light');
+        }
+    }
+}
+
+    function loadSettings() {
+        // Animation setting
+        const animationsToggle = document.getElementById('animationsToggle');
+        if (animationsToggle) {
+            animationsToggle.checked = localStorage.getItem('animations') !== 'false';
+        }
+        
+        // Load notification settings
+        const dailyReminderToggle = document.getElementById('dailyReminderToggle');
+        if (dailyReminderToggle) {
+            dailyReminderToggle.checked = localStorage.getItem('dailyReminder') !== 'false';
+        }
+        
+        const budgetNotificationToggle = document.getElementById('budgetNotificationToggle');
+        if (budgetNotificationToggle) {
+            budgetNotificationToggle.checked = localStorage.getItem('budgetNotification') === 'true';
+        }
+        
+        // Set app version
+        const appVersionEl = document.getElementById('appVersion');
+        if (appVersionEl) {
+            appVersionEl.textContent = '1.0.0';
+        }
+    }
+
+    async function loadBackupInfo() {
+        const expenses = await expenseService.getAllExpenses();
+        const dataSize = JSON.stringify(expenses).length;
+        const lastBackup = localStorage.getItem('lastBackup');
+        
+        const totalTransactionsEl = document.getElementById('totalTransactions');
+        const dataSizeEl = document.getElementById('dataSize');
+        const lastBackupEl = document.getElementById('lastBackup');
+        
+        if (totalTransactionsEl) totalTransactionsEl.textContent = expenses.length;
+        if (dataSizeEl) dataSizeEl.textContent = `${(dataSize / 1024).toFixed(1)} KB`;
+        if (lastBackupEl) {
+            lastBackupEl.textContent = lastBackup ? 
+                new Date(lastBackup).toLocaleDateString('id-ID') : 'Belum pernah';
+        }
+    }
+
+    function loadCategories() {
+        customCategories = JSON.parse(localStorage.getItem('customCategories') || '[]');
+        const allCategories = [...expenseService.categories, ...customCategories];
+        
+        const container = document.getElementById('categoryList');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        allCategories.forEach((category, index) => {
+            const isCustom = index >= expenseService.categories.length;
+            const item = document.createElement('div');
+            item.className = 'category-item';
+            item.innerHTML = `
+                <div class="category-name">
+                    <i class="${getCategoryIcon(category)}"></i>
+                    <span>${category}</span>
+                    ${isCustom ? '<span style="font-size: 10px; color: var(--text-tertiary);">(kustom)</span>' : ''}
+                </div>
+                <div class="category-actions">
+                    ${isCustom ? `
+                        <button class="category-action edit-category" data-category="${category}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="category-action delete-category" data-category="${category}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            container.appendChild(item);
+        });
+        
+        // Add event listeners for custom category actions
+        container.querySelectorAll('.edit-category').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const category = e.target.closest('button').dataset.category;
+                editCategory(category);
+            });
+        });
+        
+        container.querySelectorAll('.delete-category').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const category = e.target.closest('button').dataset.category;
+                deleteCategory(category);
+            });
+        });
+    }
+
+    function getCategoryIcon(category) {
+        const icons = {
+            'Makan': 'fas fa-utensils',
+            'Transportasi': 'fas fa-car',
+            'Hiburan': 'fas fa-film',
+            'Belanja': 'fas fa-shopping-bag',
+            'Kesehatan': 'fas fa-heart-pulse',
+            'Lainnya': 'fas fa-circle'
+        };
+        return icons[category] || 'fas fa-tag';
+    }
+
+    function setupEventListeners() {
+        // Animation toggle
+        const animationsToggle = document.getElementById('animationsToggle');
+        if (animationsToggle) {
+            animationsToggle.addEventListener('change', (e) => {
+                localStorage.setItem('animations', e.target.checked);
+                SettingsUIService.showToast(`Animasi ${e.target.checked ? 'diaktifkan' : 'dinonaktifkan'}`, 'info');
+            });
+        }
+        
+        // Notification toggles
+        const dailyReminderToggle = document.getElementById('dailyReminderToggle');
+        if (dailyReminderToggle) {
+            dailyReminderToggle.addEventListener('change', (e) => {
+                localStorage.setItem('dailyReminder', e.target.checked);
+                SettingsUIService.showToast(`Pengingat harian ${e.target.checked ? 'diaktifkan' : 'dinonaktifkan'}`, 'info');
+            });
+        }
+        
+        const budgetNotificationToggle = document.getElementById('budgetNotificationToggle');
+        if (budgetNotificationToggle) {
+            budgetNotificationToggle.addEventListener('change', (e) => {
+                localStorage.setItem('budgetNotification', e.target.checked);
+                SettingsUIService.showToast(`Notifikasi budget ${e.target.checked ? 'diaktifkan' : 'dinonaktifkan'}`, 'info');
+            });
+        }
+        
+        // Add category
+        const addCategoryBtn = document.getElementById('addCategoryBtn');
+        if (addCategoryBtn) {
+            addCategoryBtn.addEventListener('click', addCategory);
+        }
+        
+        const newCategoryInput = document.getElementById('newCategoryInput');
+        if (newCategoryInput) {
+            newCategoryInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addCategory();
+                }
+            });
+        }
+        
+        // Backup buttons
+        const backupDataBtn = document.getElementById('backupData');
+        if (backupDataBtn) {
+            backupDataBtn.addEventListener('click', backupData);
+        }
+        
+        const restoreDataBtn = document.getElementById('restoreData');
+        if (restoreDataBtn) {
+            restoreDataBtn.addEventListener('click', showRestoreModal);
+        }
+        
+        // Danger zone buttons
+        const exportAllDataBtn = document.getElementById('exportAllData');
+        if (exportAllDataBtn) {
+            exportAllDataBtn.addEventListener('click', exportAllData);
+        }
+        
+        const resetDataBtn = document.getElementById('resetData');
+        if (resetDataBtn) {
+            resetDataBtn.addEventListener('click', resetData);
+        }
+        
+        // Restore modal
+        const modalCloseBtn = document.querySelector('#restoreModal .modal-close');
+        if (modalCloseBtn) {
+            modalCloseBtn.addEventListener('click', hideRestoreModal);
+        }
+        
+        const cancelRestoreBtn = document.getElementById('cancelRestore');
+        if (cancelRestoreBtn) {
+            cancelRestoreBtn.addEventListener('click', hideRestoreModal);
+        }
+        
+        const confirmRestoreBtn = document.getElementById('confirmRestore');
+        if (confirmRestoreBtn) {
+            confirmRestoreBtn.addEventListener('click', restoreData);
+        }
+        
+        // Setting items with chevron
+        document.querySelectorAll('.setting-item:not(.with-switch)').forEach(item => {
+            item.addEventListener('click', () => {
+                const title = item.querySelector('.setting-title').textContent;
+                handleSettingClick(title);
+            });
+        });
+    }
+
+    function addCategory() {
+        const input = document.getElementById('newCategoryInput');
+        if (!input) return;
+        
+        const categoryName = input.value.trim();
+        
+        if (!categoryName) {
+            SettingsUIService.showToast('Masukkan nama kategori', 'error');
+            return;
+        }
+        
+        if (categoryName.length > 20) {
+            SettingsUIService.showToast('Nama kategori terlalu panjang', 'error');
+            return;
+        }
+        
+        // Check if category already exists
+        const allCategories = [...expenseService.categories, ...customCategories];
+        if (allCategories.includes(categoryName)) {
+            SettingsUIService.showToast('Kategori sudah ada', 'error');
+            return;
+        }
+        
+        // Add to custom categories
+        customCategories.push(categoryName);
+        localStorage.setItem('customCategories', JSON.stringify(customCategories));
+        
+        // Clear input and reload list
+        input.value = '';
+        loadCategories();
+        
+        SettingsUIService.showToast(`Kategori "${categoryName}" berhasil ditambahkan`, 'success');
+        SettingsUIService.vibrate([30]);
+    }
+
+    function editCategory(oldName) {
+        SettingsUIService.showInput({
+            title: 'Edit Kategori',
+            message: 'Masukkan nama baru untuk kategori:',
+            defaultValue: oldName,
+            placeholder: 'Nama kategori'
+        }).then(newName => {
+            if (!newName || newName === oldName) return;
+            
+            if (newName.length > 20) {
+                SettingsUIService.showToast('Nama kategori terlalu panjang', 'error');
+                return;
+            }
+            
+            // Update in custom categories
+            const index = customCategories.indexOf(oldName);
+            if (index !== -1) {
+                customCategories[index] = newName;
+                localStorage.setItem('customCategories', JSON.stringify(customCategories));
+                
+                // Update in existing expenses
+                updateExpenseCategories(oldName, newName);
+                
+                loadCategories();
+                SettingsUIService.showToast(`Kategori berhasil diubah menjadi "${newName}"`, 'success');
+            }
+        });
+    }
+
+    function deleteCategory(categoryName) {
+        SettingsUIService.showConfirm({
+            title: 'Hapus Kategori',
+            message: `Apakah Anda yakin ingin menghapus kategori "${categoryName}"?`,
+            confirmText: 'Ya, Hapus',
+            cancelText: 'Batal',
+            type: 'danger'
+        }).then(confirmed => {
+            if (!confirmed) return;
+            
+            // Remove from custom categories
+            const index = customCategories.indexOf(categoryName);
+            if (index !== -1) {
+                customCategories.splice(index, 1);
+                localStorage.setItem('customCategories', JSON.stringify(customCategories));
+                
+                // Update expenses with this category to "Lainnya"
+                updateExpenseCategories(categoryName, 'Lainnya');
+                
+                loadCategories();
+                SettingsUIService.showToast(`Kategori "${categoryName}" berhasil dihapus`, 'success');
+                SettingsUIService.vibrate([50, 30, 50]);
+            }
+        });
+    }
+
+    async function updateExpenseCategories(oldCategory, newCategory) {
+        const expenses = await expenseService.getAllExpenses();
+        let updated = false;
+        
+        expenses.forEach(expense => {
+            if (expense.category === oldCategory) {
+                expense.category = newCategory;
+                updated = true;
+            }
+        });
+        
+        if (updated) {
+            expenseService.saveAllExpenses(expenses);
+        }
+    }
+
+    async function backupData() {
+        try {
+            const expenses = await expenseService.getAllExpenses();
+            const backupData = {
+                version: '1.0.0',
+                timestamp: new Date().toISOString(),
+                data: expenses,
+                categories: [...expenseService.categories, ...customCategories]
+            };
+            
+            const blob = new Blob([JSON.stringify(backupData, null, 2)], { 
+                type: 'application/json' 
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `expensave-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Save backup timestamp
+            localStorage.setItem('lastBackup', new Date().toISOString());
+            loadBackupInfo();
+            
+            SettingsUIService.showToast('Backup berhasil dibuat', 'success');
+            SettingsUIService.vibrate([30]);
+            
+        } catch (error) {
+            console.error('Error creating backup:', error);
+            SettingsUIService.showToast('Gagal membuat backup', 'error');
+        }
+    }
+
+    function showRestoreModal() {
+        const restoreModal = document.getElementById('restoreModal');
+        if (restoreModal) {
+            restoreModal.classList.add('active');
+        }
+    }
+
+    function hideRestoreModal() {
+        const restoreModal = document.getElementById('restoreModal');
+        if (restoreModal) {
+            restoreModal.classList.remove('active');
+        }
+        
+        const backupFileInput = document.getElementById('backupFile');
+        if (backupFileInput) {
+            backupFileInput.value = '';
+        }
+    }
+
+    function restoreData() {
+        const fileInput = document.getElementById('backupFile');
+        if (!fileInput) return;
+        
+        const file = fileInput.files[0];
+        
+        if (!file) {
+            SettingsUIService.showToast('Pilih file backup terlebih dahulu', 'error');
+            return;
+        
+        }
+        
+        const reader = new FileReader();
+        
+        reader.onload = async (e) => {
+            try {
+                const backupData = JSON.parse(e.target.result);
+                
+                // Validate backup data
+                if (!backupData.data || !Array.isArray(backupData.data)) {
+                    throw new Error('Format file backup tidak valid');
+                }
+                
+                // Show confirmation
+                const confirmed = await SettingsUIService.showConfirm({
+                    title: 'Restore Data',
+                    message: `Data saat ini akan diganti dengan ${backupData.data.length} transaksi dari backup. Lanjutkan?`,
+                    confirmText: 'Ya, Restore',
+                    cancelText: 'Batal',
+                    type: 'danger'
+                });
+                
+                if (!confirmed) {
+                    hideRestoreModal();
+                    return;
+                }
+                
+                // Restore expenses
+                expenseService.saveAllExpenses(backupData.data);
+                
+                // Restore custom categories if available
+                if (backupData.categories && Array.isArray(backupData.categories)) {
+                    const defaultCats = expenseService.categories;
+                    const restoredCustomCats = backupData.categories.filter(
+                        cat => !defaultCats.includes(cat)
+                    );
+                    localStorage.setItem('customCategories', JSON.stringify(restoredCustomCats));
+                    customCategories = restoredCustomCats;
+                }
+                
+                hideRestoreModal();
+                loadCategories();
+                loadBackupInfo();
+                
+                SettingsUIService.showToast('Data berhasil direstore', 'success');
+                SettingsUIService.vibrate([30, 30, 30]);
+                
+                // Redirect to home after a delay
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Error restoring backup:', error);
+                SettingsUIService.showToast('Gagal restore data: ' + error.message, 'error');
+            }
+        };
+        
+        reader.onerror = () => {
+            SettingsUIService.showToast('Gagal membaca file', 'error');
+        };
+        
+        reader.readAsText(file);
+    }
+
+    async function exportAllData() {
+        try {
+            const expenses = await expenseService.getAllExpenses();
+            const exportData = {
+                metadata: {
+                    exportDate: new Date().toISOString(),
+                    totalExpenses: expenses.length,
+                    totalAmount: expenses.reduce((sum, exp) => sum + exp.amount, 0)
+                },
+                expenses: expenses,
+                categories: [...expenseService.categories, ...customCategories]
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { 
+                type: 'application/json' 
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `expensave-export-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            SettingsUIService.showToast('Data berhasil diexport', 'success');
+            
+        } catch (error) {
+            console.error('Error exporting data:', error);
+            SettingsUIService.showToast('Gagal export data', 'error');
+        }
+    }
+
+    async function resetData() {
+        const confirmed = await SettingsUIService.showConfirm({
+            title: 'Reset Semua Data',
+            message: 'Semua data pengeluaran akan dihapus permanen. Tindakan ini tidak dapat dibatalkan!',
+            confirmText: 'Ya, Reset Semua',
+            cancelText: 'Batal',
+            type: 'danger'
+        });
+        
+        if (!confirmed) return;
+        
+        try {
+            // Clear all data
+            expenseService.clearAllData();
+            localStorage.removeItem('customCategories');
+            customCategories = [];
+            
+            // Reset settings to default
+            localStorage.removeItem('lastBackup');
+            
+            loadCategories();
+            loadBackupInfo();
+            
+            SettingsUIService.showToast('Semua data berhasil direset', 'success');
+            SettingsUIService.vibrate([100, 50, 100]);
+            
+            // Redirect to home after a delay
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2000);
+            
+        } catch (error) {
+            console.error('Error resetting data:', error);
+            SettingsUIService.showToast('Gagal reset data', 'error');
+        }
+    }
+
+    function handleSettingClick(settingTitle) {
+        switch (settingTitle) {
+            case 'Bahasa':
+                SettingsUIService.showToast('Pilihan bahasa akan datang di update berikutnya', 'info');
+                break;
+            case 'Waktu Pengingat':
+                SettingsUIService.showToast('Fitur pengaturan waktu akan datang di update berikutnya', 'info');
+                break;
+            case 'Multi-Mata Uang':
+            case 'Sync Cloud':
+            case 'Export PDF':
+            case 'Password Protection':
+                SettingsUIService.showToast('Fitur ini tersedia di versi PRO', 'info');
+                break;
+            case 'Beri Rating':
+                // In a real app, this would link to app store
+                SettingsUIService.showToast('Terima kasih atas dukungan Anda!', 'success');
+                break;
+            case 'Kebijakan Privasi':
+                window.open('#', '_blank');
+                break;
+            case 'Bantuan & Dukungan':
+                window.open('mailto:support@expensave.app', '_blank');
+                break;
+            default:
+                SettingsUIService.showToast(`${settingTitle} - Fitur akan datang`, 'info');
+        }
+    }
+</script>
+</body>
+</html>

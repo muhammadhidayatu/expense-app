@@ -1,0 +1,102 @@
+{
+  "name": "ExpenSave - Personal Expense Tracker",
+  "short_name": "ExpenSave",
+  "description": "Catat pengeluaran harian dengan cepat, simpel, dan elegan. Input suara, statistik lengkap, tanpa login.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#16A34A",
+  "theme_color": "#16A34A",
+  "orientation": "portrait",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-152.png",
+      "sizes": "152x152",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/screenshots/dashboard.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Dashboard dengan statistik"
+    },
+    {
+      "src": "assets/screenshots/add-expense.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Input pengeluaran dengan suara"
+    },
+    {
+      "src": "assets/screenshots/statistics.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Statistik dan grafik"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tambah Pengeluaran Baru",
+      "short_name": "Tambah",
+      "description": "Tambah pengeluaran baru dengan cepat",
+      "url": "add-expense.html",
+      "icons": [{ "src": "assets/icons/add-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Lihat Statistik",
+      "short_name": "Statistik",
+      "description": "Lihat analisis pengeluaran Anda",
+      "url": "statistics.html",
+      "icons": [{ "src": "assets/icons/chart-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Riwayat Pengeluaran",
+      "short_name": "Riwayat",
+      "description": "Lihat semua catatan pengeluaran",
+      "url": "history.html",
+      "icons": [{ "src": "assets/icons/history-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "lang": "id-ID",
+  "dir": "ltr"
+}

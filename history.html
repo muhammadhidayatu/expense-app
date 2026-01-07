@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Riwayat Pengeluaran - ExpenSave</title>
+    
+    <!-- Favicon Base64 (inline) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/dark-mode.js"></script>
+
+     <script>
+        // Buat UIService sederhana jika belum ada
+        if (typeof window.UIService === 'undefined') {
+            console.log('Creating simple UIService for history page');
+            
+            window.UIService = {
+                showLoading: function() {
+                    console.log('Showing loading...');
+                    // Buat loading indicator sederhana
+                    const overlay = document.createElement('div');
+                    overlay.id = 'history-loading';
+                    overlay.style.cssText = `
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: rgba(0, 0, 0, 0.3);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        z-index: 9999;
+                        backdrop-filter: blur(2px);
+                    `;
+                    overlay.innerHTML = `
+                        <div style="
+                            background: white;
+                            padding: 20px;
+                            border-radius: 12px;
+                            display: flex;
+                            align-items: center;
+                            gap: 12px;
+                            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+                        ">
+                            <div style="
+                                width: 24px;
+                                height: 24px;
+                                border: 3px solid #f3f3f3;
+                                border-top: 3px solid #16A34A;
+                                border-radius: 50%;
+                                animation: spin 1s linear infinite;
+                            "></div>
+                            <span>Memuat...</span>
+                        </div>
+                    `;
+                    
+                    // Tambahkan animasi spin
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        @keyframes spin {
+                            0% { transform: rotate(0deg); }
+                            100% { transform: rotate(360deg); }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                    
+                    document.body.appendChild(overlay);
+                },
+                
+                hideLoading: function() {
+                    console.log('Hiding loading...');
+                    const overlay = document.getElementById('history-loading');
+                    if (overlay) {
+                        overlay.remove();
+                    }
+                },
+                
+                showToast: function(message, type = 'info') {
+                    console.log(`Toast (${type}): ${message}`);
+                    
+                    // Hapus toast lama
+                    const oldToast = document.querySelector('.history-toast');
+                    if (oldToast) oldToast.remove();
+                    
+                    // Buat toast baru
+                    const toast = document.createElement('div');
+                    toast.className = 'history-toast';
+                    
+                    // Warna berdasarkan type
+                    let bgColor, icon;
+                    switch(type) {
+                        case 'success':
+                            bgColor = '#10B981';
+                            icon = '✓';
+                            break;
+                        case 'error':
+                            bgColor = '#EF4444';
+                            icon = '✗';
+                            break;
+                        case 'warning':
+                            bgColor = '#F59E0B';
+                            icon = '⚠';
+                            break;
+                        default:
+                            bgColor = '#3B82F6';
+                            icon = 'ℹ';
+                    }
+                    
+                    toast.style.cssText = `
+                        position: fixed;
+                        bottom: 20px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: ${bgColor};
+                        color: white;
+                        padding: 12px 24px;
+                        border-radius: 8px;
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                        z-index: 9998;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        animation: slideUp 0.3s ease;
+                    `;
+                    
+                    toast.innerHTML = `
+                        <span style="font-weight: bold;">${icon}</span>
+                        <span>${message}</span>
+                    `;
+                    
+                    document.body.appendChild(toast);
+                    
+                    // Hapus setelah 3 detik
+                    setTimeout(() => {
+                        toast.style.opacity = '0';
+                        toast.style.transform = 'translateX(-50%) translateY(-10px)';
+                        setTimeout(() => toast.remove(), 300);
+                    }, 3000);
+                },
+                
+                vibrate: function(pattern) {
+                    if (navigator.vibrate) {
+                        navigator.vibrate(pattern);
+                    }
+                },
+                
+                showConfirm: function(options) {
+                    return new Promise((resolve) => {
+                        const {
+                            title = 'Konfirmasi',
+                            message = 'Apakah Anda yakin?',
+                            confirmText = 'Ya',
+                            cancelText = 'Batal',
+                            type = 'warning'
+                        } = options;
+                        
+                        // Buat modal sederhana
+                        const modal = document.createElement('div');
+                        modal.style.cssText = `
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            right: 0;
+                            bottom: 0;
+                            background: rgba(0,0,0,0.5);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            z-index: 9999;
+                            padding: 20px;
+                        `;
+                        
+                        const btnColor = type === 'danger' ? '#EF4444' : 
+                                       type === 'warning' ? '#F59E0B' : '#16A34A';
+                        
+                        modal.innerHTML = `
+                            <div style="
+                                background: white;
+                                border-radius: 12px;
+                                padding: 24px;
+                                max-width: 400px;
+                                width: 100%;
+                                box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+                            ">
+                                <h3 style="margin: 0 0 12px 0; font-size: 18px;">${title}</h3>
+                                <p style="margin: 0 0 24px 0; color: #666;">${message}</p>
+                                <div style="display: flex; gap: 12px;">
+                                    <button id="modal-cancel" style="
+                                        flex: 1;
+                                        padding: 10px;
+                                        border: 1px solid #E5E7EB;
+                                        background: white;
+                                        border-radius: 8px;
+                                        cursor: pointer;
+                                    ">${cancelText}</button>
+                                    <button id="modal-confirm" style="
+                                        flex: 1;
+                                        padding: 10px;
+                                        border: none;
+                                        background: ${btnColor};
+                                        color: white;
+                                        border-radius: 8px;
+                                        cursor: pointer;
+                                    ">${confirmText}</button>
+                                </div>
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(modal);
+                        
+                        // Event listeners
+                        modal.querySelector('#modal-confirm').onclick = () => {
+                            modal.remove();
+                            resolve(true);
+                        };
+                        
+                        modal.querySelector('#modal-cancel').onclick = () => {
+                            modal.remove();
+                            resolve(false);
+                        };
+                    });
+                }
+            };
+        }
+    </script>
+    
+    <!-- Load other scripts -->
+     <script src="assets/js/dark-mode.js"></script>
+    <script src="assets/js/expense-service.js"></script>
+    
+    <style>
+        /* --- BASE STYLES --- */
+    .filter-section {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        padding: var(--space-md);
+        margin-bottom: var(--space-lg);
+        box-shadow: var(--shadow-sm);
+        transition: background-color 0.3s ease;
+    }
+
+    .filter-row {
+        display: flex;
+        gap: var(--space-md);
+        margin-bottom: var(--space-md);
+    }
+
+    .filter-group {
+        flex: 1;
+    }
+
+    .filter-select, .date-input, .search-input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface-elevated);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: var(--font-size-sm);
+        transition: all 0.3s ease;
+    }
+
+    .date-range {
+        display: flex;
+        gap: var(--space-sm);
+        align-items: center;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: var(--space-xl) var(--space-md);
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 64px;
+        margin-bottom: var(--space-md);
+        opacity: 0.5;
+    }
+
+    /* --- GROUP & LIST STYLES --- */
+    .expense-group {
+        margin-bottom: var(--space-xl);
+    }
+
+    .group-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-md) 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: var(--space-md);
+        position: sticky;
+        top: 60px;
+        background: var(--background);
+        z-index: 1;
+        transition: background-color 0.3s ease;
+    }
+
+    .group-title {
+        font-weight: 600;
+        font-size: var(--font-size-lg);
+        color: var(--text-primary);
+    }
+
+    .group-total {
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .search-container {
+        position: relative;
+        margin-bottom: var(--space-lg);
+    }
+
+    .search-input {
+        padding: 12px 48px 12px 16px;
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+    }
+
+    .search-icon {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-tertiary);
+    }
+
+    /* --- ACTION SHEET (POPUP) --- */
+    .action-sheet {
+        position: fixed;
+        bottom: -100%;
+        left: 0;
+        right: 0;
+        background: var(--surface-elevated);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: var(--space-lg);
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+        transition: bottom 0.3s ease, background-color 0.3s ease;
+        z-index: 9999; /* Z-Index ditinggikan agar di atas elemen lain */
+    }
+
+    .action-sheet.show {
+        bottom: 0;
+    }
+
+    .action-sheet-title {
+        font-weight: 600;
+        margin-bottom: var(--space-lg);
+        text-align: center;
+        color: var(--text-primary);
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .action-btn {
+        padding: 16px;
+        border: none;
+        border-radius: var(--radius-lg);
+        font-family: var(--font-sans);
+        font-size: var(--font-size-base);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    /* --- WARNA TOMBOL NORMAL (LIGHT MODE) --- */
+    /* Edit = Hijau (Sesuai permintaan) */
+    .action-btn.edit {
+        background: rgba(34, 197, 94, 0.1); 
+        color: #16a34a; /* Hijau Gelap */
+    }
+
+    /* Hapus = Merah */
+    .action-btn.delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626; /* Merah Gelap */
+    }
+
+    .action-btn.cancel {
+        background: var(--surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+    }
+
+    /* --- SWIPE ACTIONS --- */
+    .expense-item {
+        position: relative;
+        overflow: hidden;
+        background: var(--surface);
+        transition: background-color 0.3s ease;
+    }
+
+    .expense-item.swiped {
+        transform: translateX(-80px);
+        transition: transform 0.3s ease;
+    }
+
+    .swipe-actions {
+        position: absolute;
+        top: 0;
+        right: -160px;
+        bottom: 0;
+        display: flex;
+        width: 160px;
+        transition: right 0.3s ease;
+    }
+
+    .expense-item.swiped .swipe-actions {
+        right: 0;
+    }
+
+    .swipe-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 80px;
+        color: white;
+        font-size: 20px;
+        border: none;
+    }
+
+    .swipe-action.edit {
+        background: #22c55e; /* Hijau solid */
+    }
+
+    .swipe-action.delete {
+        background: #ef4444; /* Merah solid */
+    }
+
+    .dark .skeleton {
+        background: linear-gradient(90deg, #2d3748 25%, #4a5568 50%, #2d3748 75%);
+    }
+
+    /* =========================================
+       PERBAIKAN KHUSUS DARK MODE (BUG FIX)
+       ========================================= */
+    
+    /* Pastikan background sheet gelap pekat */
+    .dark .action-sheet {
+        background: #1e1e1e; 
+        border-top: 1px solid #333;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .dark .action-sheet-title {
+        color: #ffffff;
+    }
+
+    /* Tombol EDIT di Dark Mode (Hijau Terang) */
+    .dark .action-btn.edit {
+        background: rgba(34, 197, 94, 0.2) !important; /* Background agak transparan */
+        color: #4ade80 !important; /* Teks Hijau Neon agar kontras */
+    }
+
+    /* Tombol HAPUS di Dark Mode (Merah Terang) */
+    .dark .action-btn.delete {
+        background: rgba(239, 68, 68, 0.2) !important; /* Background agak transparan */
+        color: #f87171 !important; /* Teks Merah Muda/Terang agar kontras */
+    }
+
+    /* Tombol BATAL di Dark Mode */
+    .dark .action-btn.cancel {
+        background: #2d2d2d;
+        color: #ffffff;
+        border: 1px solid #404040;
+    }
+
+    .dark .action-btn:active {
+        opacity: 0.8;
+    }
+
+    /* Fix input dan select di dark mode */
+    .dark .search-input, 
+    .dark .filter-select, 
+    .dark .date-input {
+        background: #2d2d2d;
+        color: #fff;
+        border-color: #404040;
+    }
+
+    .dark .group-header {
+        background: #121212; /* Sesuaikan dengan body dark mode */
+        border-bottom-color: #333;
+    }
+    
+    .dark .group-title {
+        color: #fff;
+    }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="icon-btn" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+            <div class="header-right">
+                <h3 style="margin: 0; font-weight: 600;">Riwayat</h3>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <br>
+            <!-- Search -->
+            <div class="search-container">
+                <input type="text" 
+                       id="searchInput" 
+                       class="search-input" 
+                       placeholder="Cari pengeluaran...">
+                <div class="search-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <section class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label style="display: block; margin-bottom: 4px; font-size: var(--font-size-sm); color: var(--text-secondary);">Kategori</label>
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="all">Semua Kategori</option>
+                            <option value="Makan">Makan</option>
+                            <option value="Transportasi">Transportasi</option>
+                            <option value="Hiburan">Hiburan</option>
+                            <option value="Belanja">Belanja</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label style="display: block; margin-bottom: 4px; font-size: var(--font-size-sm); color: var(--text-secondary);">Periode</label>
+                        <select id="periodFilter" class="filter-select">
+                            <option value="all">Semua Waktu</option>
+                            <option value="today">Hari Ini</option>
+                            <option value="yesterday">Kemarin</option>
+                            <option value="week">7 Hari Terakhir</option>
+                            <option value="month">Bulan Ini</option>
+                            <option value="lastMonth">Bulan Lalu</option>
+                            <option value="custom">Rentang Kustom</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Date Range (hidden by default) -->
+                <div id="dateRangeContainer" style="display: none;">
+                    <div class="date-range">
+                        <input type="date" id="startDate" class="date-input">
+                        <span>s/d</span>
+                        <input type="date" id="endDate" class="date-input">
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: var(--space-sm); margin-top: var(--space-md);">
+                    <button class="btn-secondary" id="applyFilters" style="flex: 2;">
+                        <i class="fas fa-filter"></i> Terapkan Filter
+                    </button>
+                    <button class="btn-secondary" id="clearFilters" style="flex: 1;">
+                        <i class="fas fa-times"></i> Reset
+                    </button>
+                </div>
+            </section>
+
+            <!-- Expenses List -->
+            <section id="expensesList">
+                <!-- Groups will be populated by JavaScript -->
+                <div class="empty-state">
+                    <i class="fas fa-receipt"></i>
+                    <h3>Belum ada pengeluaran</h3>
+                    <p>Mulai tambahkan pengeluaran Anda</p>
+                    <button class="btn-primary" onclick="window.location.href='add-expense.html'" style="margin-top: var(--space-md);">
+                        <i class="fas fa-plus"></i> Tambah Pengeluaran
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Statistik</span>
+            </a>
+            <a href="add-expense.html" class="nav-item">
+                <div class="nav-add-btn">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <span>Tambah</span>
+            </a>
+            <a href="history.html" class="nav-item active">
+                <i class="fas fa-history"></i>
+                <span>Riwayat</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Action Sheet -->
+        <div class="action-sheet" id="actionSheet">
+            <h4 class="action-sheet-title" id="actionSheetTitle">Pilih Aksi</h4>
+            <div class="action-buttons">
+                <button class="action-btn edit" id="editExpenseBtn">
+                    <i class="fas fa-edit"></i> Edit Pengeluaran
+                </button>
+                <button class="action-btn delete" id="deleteExpenseBtn">
+                    <i class="fas fa-trash"></i> Hapus Pengeluaran
+                </button>
+                <button class="action-btn cancel" id="cancelActionBtn">
+                    <i class="fas fa-times"></i> Batal
+                </button>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast">
+            <div class="toast-content">
+                <i class="toast-icon"></i>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+    </div>
+    
+   <script>
+    // ===== VARIABLES =====
+    let expenseService = null;
+    let selectedExpenseId = null;
+    let currentFilters = {
+        category: 'all',
+        period: 'all',
+        startDate: null,
+        endDate: null,
+        search: ''
+    };
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('History page loaded');
+        initApp();
+        setupDarkModeListeners(); // Setup dark mode listeners
+    });
+
+    function initApp() {
+        console.log('Initializing history app...');
+        
+        try {
+            expenseService = new ExpenseService();
+            console.log('ExpenseService initialized');
+            
+            const allExpenses = expenseService.getAllExpenses();
+            console.log('Total expenses in storage:', allExpenses.length);
+            
+            setupEventListeners();
+            loadExpenses();
+            initFilters();
+            
+        } catch (error) {
+            console.error('Failed to initialize app:', error);
+            showSimpleAlert('Gagal memuat aplikasi: ' + error.message);
+        }
+    }
+
+    // ===== DARK MODE HANDLING =====
+    function setupDarkModeListeners() {
+        // Listen for theme changes
+        document.addEventListener('expensave:themeChanged', function(e) {
+            const isDark = e.detail.isDarkMode;
+            console.log('Theme changed to:', isDark ? 'dark' : 'light');
+            
+            // Fix any open popups immediately
+            setTimeout(() => {
+                fixAllOpenPopups(isDark);
+            }, 100);
+        });
+        
+        // Check for popups periodically
+        setInterval(() => {
+            if (window.darkModeManager && window.darkModeManager.isDarkMode) {
+                fixAllOpenPopups(true);
+            }
+        }, 1000);
+        
+        // Check when clicks happen (for opening popups)
+        document.addEventListener('click', () => {
+            setTimeout(() => {
+                if (window.darkModeManager && window.darkModeManager.isDarkMode) {
+                    fixAllOpenPopups(true);
+                }
+            }, 300);
+        });
+    }
+
+    function fixAllOpenPopups(isDark) {
+        // Find ALL possible popups
+        const popupSelectors = [
+            '.modal',
+            '.popup',
+            '.dialog',
+            '.expense-detail',
+            '.detail-modal',
+            '[class*="detail"]',
+            '[id*="detail"]',
+            '[id*="Detail"]'
+        ];
+        
+        popupSelectors.forEach(selector => {
+            try {
+                const popups = document.querySelectorAll(selector);
+                popups.forEach(popup => {
+                    fixSinglePopup(popup, isDark);
+                });
+            } catch (e) {
+                // Ignore selector errors
+            }
+        });
+    }
+
+    function fixSinglePopup(popup, isDark) {
+        if (!popup) return;
+        
+        if (isDark) {
+            // Add dark mode class
+            popup.classList.add('dark-mode');
+            
+            // Find content area
+            let content = popup;
+            if (popup.querySelector('.modal-content, .popup-content, .dialog-content')) {
+                content = popup.querySelector('.modal-content, .popup-content, .dialog-content');
+            }
+            
+            // Apply dark mode styles
+            content.style.backgroundColor = '#2d2d2d';
+            content.style.color = '#ffffff';
+            content.style.borderColor = '#404040';
+            
+            // Fix all text elements
+            const textElements = content.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, label, li, td, th');
+            textElements.forEach(el => {
+                el.style.color = '#ffffff';
+            });
+            
+            // Fix inputs
+            const inputs = content.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.style.backgroundColor = '#2d2d2d';
+                input.style.color = '#ffffff';
+                input.style.borderColor = '#404040';
+            });
+            
+            // Fix buttons
+            const buttons = content.querySelectorAll('button');
+            buttons.forEach(button => {
+                if (button.classList.contains('btn-primary')) {
+                    button.style.backgroundColor = '#22c55e';
+                    button.style.color = '#ffffff';
+                } else if (button.classList.contains('btn-secondary')) {
+                    button.style.backgroundColor = '#404040';
+                    button.style.color = '#ffffff';
+                } else if (button.classList.contains('btn-danger')) {
+                    button.style.backgroundColor = '#ef4444';
+                    button.style.color = '#ffffff';
+                }
+            });
+        } else {
+            // Remove dark mode
+            popup.classList.remove('dark-mode');
+            
+            // Reset styles
+            let content = popup;
+            if (popup.querySelector('.modal-content, .popup-content, .dialog-content')) {
+                content = popup.querySelector('.modal-content, .popup-content, .dialog-content');
+            }
+            
+            content.style.backgroundColor = '';
+            content.style.color = '';
+            content.style.borderColor = '';
+            
+            const textElements = content.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, label, li, td, th');
+            textElements.forEach(el => {
+                el.style.color = '';
+            });
+            
+            const inputs = content.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.style.backgroundColor = '';
+                input.style.color = '';
+                input.style.borderColor = '';
+            });
+            
+            const buttons = content.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.style.backgroundColor = '';
+                button.style.color = '';
+            });
+        }
+    }
+
+    // ===== EVENT LISTENERS =====
+    function setupEventListeners() {
+        // Search input
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            let searchTimeout;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    currentFilters.search = e.target.value;
+                    loadExpenses();
+                }, 300);
+            });
+        }
+
+        // Category filter
+        const categoryFilter = document.getElementById('categoryFilter');
+        if (categoryFilter) {
+            categoryFilter.addEventListener('change', (e) => {
+                currentFilters.category = e.target.value;
+            });
+        }
+
+        // Period filter
+        const periodFilter = document.getElementById('periodFilter');
+        if (periodFilter) {
+            periodFilter.addEventListener('change', (e) => {
+                currentFilters.period = e.target.value;
+                const dateRangeContainer = document.getElementById('dateRangeContainer');
+                if (dateRangeContainer) {
+                    dateRangeContainer.style.display = e.target.value === 'custom' ? 'block' : 'none';
+                }
+                
+                if (e.target.value !== 'custom') {
+                    currentFilters.startDate = null;
+                    currentFilters.endDate = null;
+                }
+            });
+        }
+
+        // Apply filters button
+        const applyFilterBtn = document.getElementById('applyFilters');
+        if (applyFilterBtn) {
+            applyFilterBtn.addEventListener('click', () => {
+                loadExpenses();
+            });
+        }
+
+        // Clear filters button
+        const clearFilterBtn = document.getElementById('clearFilters');
+        if (clearFilterBtn) {
+            clearFilterBtn.addEventListener('click', clearAllFilters);
+        }
+    }
+
+    // ===== FILTERS =====
+    function initFilters() {
+        // Set default dates for date inputs
+        const today = new Date().toISOString().split('T')[0];
+        const lastWeek = new Date();
+        lastWeek.setDate(lastWeek.getDate() - 7);
+        
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+        
+        if (startDate) startDate.value = lastWeek.toISOString().split('T')[0];
+        if (endDate) endDate.value = today;
+    }
+
+    function clearAllFilters() {
+        console.log('Clearing all filters...');
+        
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const periodFilter = document.getElementById('periodFilter');
+        const dateRangeContainer = document.getElementById('dateRangeContainer');
+        
+        if (searchInput) searchInput.value = '';
+        if (categoryFilter) categoryFilter.value = 'all';
+        if (periodFilter) periodFilter.value = 'all';
+        if (dateRangeContainer) dateRangeContainer.style.display = 'none';
+        
+        // Reset date inputs
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+        if (startDate) {
+            const lastWeek = new Date();
+            lastWeek.setDate(lastWeek.getDate() - 7);
+            startDate.value = lastWeek.toISOString().split('T')[0];
+        }
+        if (endDate) {
+            endDate.value = new Date().toISOString().split('T')[0];
+        }
+        
+        // Reset filter state
+        currentFilters = {
+            category: 'all',
+            period: 'all',
+            startDate: null,
+            endDate: null,
+            search: ''
+        };
+        
+        loadExpenses();
+        
+        // Tampilkan toast
+        showSimpleToast('Filter direset');
+    }
+
+    // ===== EXPENSE DISPLAY =====
+    async function loadExpenses() {
+        try {
+            console.log('Loading expenses with filters:', currentFilters);
+            
+            showSimpleLoading(true);
+            
+            let expenses = expenseService.getAllExpenses();
+            console.log('Total expenses found:', expenses.length);
+            
+            if (expenses.length === 0) {
+                renderEmptyState();
+                return;
+            }
+            
+            // Apply filters
+            expenses = applyFilters(expenses);
+            console.log('After filtering:', expenses.length);
+            
+            // Group expenses by date
+            const groupedExpenses = groupExpensesByDate(expenses);
+            
+            // Render expenses
+            renderExpenses(groupedExpenses);
+            
+        } catch (error) {
+            console.error('Error loading expenses:', error);
+            showSimpleAlert('Gagal memuat data: ' + error.message);
+        } finally {
+            showSimpleLoading(false);
+        }
+    }
+
+    function applyFilters(expenses) {
+        let filtered = [...expenses];
+
+        // Category filter
+        if (currentFilters.category !== 'all') {
+            filtered = filtered.filter(exp => exp.category === currentFilters.category);
+        }
+
+        // Period filter
+        if (currentFilters.period !== 'all') {
+            const now = new Date();
+            let startDate, endDate;
+
+            switch (currentFilters.period) {
+                case 'today':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+                    break;
+                case 'yesterday':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+                    endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    break;
+                case 'week':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+                    endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+                    break;
+                case 'month':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                    endDate.setDate(endDate.getDate() + 1);
+                    break;
+                case 'custom':
+                    if (currentFilters.startDate && currentFilters.endDate) {
+                        startDate = new Date(currentFilters.startDate);
+                        endDate = new Date(currentFilters.endDate);
+                        endDate.setDate(endDate.getDate() + 1);
+                    }
+                    break;
+            }
+
+            if (startDate && endDate) {
+                filtered = filtered.filter(exp => {
+                    if (!exp.date) return false;
+                    const expDate = new Date(exp.date);
+                    return expDate >= startDate && expDate < endDate;
+                });
+            }
+        }
+
+        // Search filter
+        if (currentFilters.search) {
+            const searchTerm = currentFilters.search.toLowerCase();
+            filtered = filtered.filter(exp => 
+                (exp.note && exp.note.toLowerCase().includes(searchTerm)) ||
+                (exp.category && exp.category.toLowerCase().includes(searchTerm)) ||
+                (exp.amount && exp.amount.toString().includes(searchTerm))
+            );
+        }
+
+        return filtered;
+    }
+
+    function groupExpensesByDate(expenses) {
+        const groups = {};
+        
+        expenses.forEach(expense => {
+            if (!expense.date) return;
+            
+            const date = expense.date;
+            if (!groups[date]) {
+                groups[date] = {
+                    date: date,
+                    total: 0,
+                    expenses: []
+                };
+            }
+            groups[date].total += expense.amount || 0;
+            groups[date].expenses.push(expense);
+        });
+        
+        return Object.values(groups)
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    function renderEmptyState() {
+        const container = document.getElementById('expensesList');
+        if (!container) return;
+        
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-receipt" style="font-size: 64px; color: var(--text-tertiary); margin-bottom: 16px;"></i>
+                <h3>Belum ada pengeluaran</h3>
+                <p>Mulai tambahkan pengeluaran Anda</p>
+                <button class="btn-primary" onclick="window.location.href='add-expense.html'" style="margin-top: 16px;">
+                    <i class="fas fa-plus"></i> Tambah Pengeluaran
+                </button>
+            </div>
+        `;
+    }
+
+    function renderExpenses(groups) {
+        const container = document.getElementById('expensesList');
+        if (!container) return;
+        
+        if (groups.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-search" style="font-size: 64px; color: var(--text-tertiary); margin-bottom: 16px;"></i>
+                    <h3>Tidak ada pengeluaran ditemukan</h3>
+                    <p>Coba ubah filter pencarian Anda</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '';
+        
+        groups.forEach(group => {
+            const formattedDate = formatGroupDate(group.date);
+            const formattedTotal = formatCurrency(group.total);
+            
+            html += `
+                <div class="expense-group">
+                    <div class="group-header">
+                        <div class="group-title">${formattedDate}</div>
+                        <div class="group-total">${formattedTotal}</div>
+                    </div>
+            `;
+            
+            group.expenses.forEach(expense => {
+                const formattedAmount = formatCurrency(expense.amount || 0);
+                const formattedTime = formatExpenseTime(expense.createdAt);
+                const icon = getCategoryIcon(expense.category);
+                
+                html += `
+                    <div class="expense-item" data-id="${expense.id}" onclick="viewExpense('${expense.id}')">
+                        <div class="expense-icon">
+                            <i class="${icon}"></i>
+                        </div>
+                        <div class="expense-content">
+                            <div class="expense-title">${expense.note || 'Tanpa catatan'}</div>
+                            <div class="expense-category">${expense.category || 'Lainnya'}</div>
+                            <div class="expense-time">${formattedTime}</div>
+                        </div>
+                        <div class="expense-right">
+                            <div class="expense-amount">${formattedAmount}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+        });
+        
+        container.innerHTML = html;
+    }
+
+    // ===== EXPENSE DETAIL POPUP =====
+    function viewExpense(expenseId) {
+        const expense = expenseService.getExpenseById(expenseId);
+        if (!expense) {
+            showSimpleAlert('Pengeluaran tidak ditemukan');
+            return;
+        }
+        
+        console.log('Showing expense detail:', expenseId);
+        
+        // Create modal HTML
+        const modalHtml = createExpenseDetailModal(expense);
+        
+        // Remove any existing modal
+        const existingModal = document.querySelector('.expense-detail-modal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // Create and show modal
+        const modal = document.createElement('div');
+        modal.className = 'expense-detail-modal';
+        modal.innerHTML = modalHtml;
+        document.body.appendChild(modal);
+        
+        // Add event listeners
+        setupModalEventListeners(modal, expenseId);
+        
+        // Apply dark mode if needed
+        setTimeout(() => {
+            applyDarkModeToModal(modal);
+        }, 10);
+        
+        // Show modal with animation
+        setTimeout(() => {
+            modal.classList.add('active');
+        }, 50);
+    }
+
+    function createExpenseDetailModal(expense) {
+        const formattedDate = formatGroupDate(expense.date);
+        const formattedTime = formatExpenseTime(expense.createdAt);
+        const formattedAmount = formatCurrency(expense.amount || 0);
+        const icon = getCategoryIcon(expense.category);
+        
+        return `
+            <div class="modal-backdrop"></div>
+            <div class="modal-content expense-detail-content">
+                <div class="modal-header">
+                    <h3>Detail Pengeluaran</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="detail-item">
+                        <div class="detail-label">Jumlah</div>
+                        <div class="detail-value detail-amount">${formattedAmount}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Kategori</div>
+                        <div class="detail-value">
+                            <i class="${icon}" style="margin-right: 8px;"></i>
+                            ${expense.category || 'Lainnya'}
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Catatan</div>
+                        <div class="detail-value">${expense.note || 'Tidak ada catatan'}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Tanggal</div>
+                        <div class="detail-value">${formattedDate}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Waktu</div>
+                        <div class="detail-value">${formattedTime}</div>
+                    </div>
+                    
+                    <div class="detail-actions">
+                        <button class="detail-btn-edit btn-primary">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="detail-btn-delete btn-danger">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function setupModalEventListeners(modal, expenseId) {
+        // Close button
+        const closeBtn = modal.querySelector('.modal-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                closeModal(modal);
+            });
+        }
+        
+        // Backdrop click
+        const backdrop = modal.querySelector('.modal-backdrop');
+        if (backdrop) {
+            backdrop.addEventListener('click', () => {
+                closeModal(modal);
+            });
+        }
+        
+        // Edit button
+        const editBtn = modal.querySelector('.detail-btn-edit');
+        if (editBtn) {
+            editBtn.addEventListener('click', () => {
+                closeModal(modal);
+                editExpense(expenseId);
+            });
+        }
+        
+        // Delete button
+        const deleteBtn = modal.querySelector('.detail-btn-delete');
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', () => {
+                if (confirm('Hapus pengeluaran ini?')) {
+                    expenseService.deleteExpense(expenseId);
+                    closeModal(modal);
+                    loadExpenses();
+                    showSimpleToast('Pengeluaran dihapus');
+                }
+            });
+        }
+        
+        // Escape key to close
+        document.addEventListener('keydown', function escHandler(e) {
+            if (e.key === 'Escape') {
+                closeModal(modal);
+                document.removeEventListener('keydown', escHandler);
+            }
+        });
+    }
+
+    function closeModal(modal) {
+        if (!modal) return;
+        
+        modal.classList.remove('active');
+        
+        setTimeout(() => {
+            if (modal.parentNode) {
+                modal.remove();
+            }
+        }, 300);
+    }
+
+    function applyDarkModeToModal(modal) {
+        if (!modal) return;
+        
+        const isDarkMode = window.darkModeManager ? 
+            window.darkModeManager.isDarkMode : 
+            document.body.classList.contains('dark-mode');
+        
+        if (isDarkMode) {
+            modal.classList.add('dark-mode');
+            
+            // Apply dark mode styles
+            const content = modal.querySelector('.modal-content');
+            if (content) {
+                content.style.backgroundColor = '#2d2d2d';
+                content.style.color = '#ffffff';
+                content.style.borderColor = '#404040';
+            }
+            
+            const backdrop = modal.querySelector('.modal-backdrop');
+            if (backdrop) {
+                backdrop.style.backgroundColor = 'rgba(0, 0, 0, 0.7)';
+            }
+            
+            // Fix text colors
+            const textElements = modal.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, label');
+            textElements.forEach(el => {
+                el.style.color = '#ffffff';
+            });
+            
+            // Fix labels
+            const labels = modal.querySelectorAll('.detail-label');
+            labels.forEach(label => {
+                label.style.color = '#b0b0b0';
+            });
+            
+            // Fix amount
+            const amount = modal.querySelector('.detail-amount');
+            if (amount) {
+                amount.style.color = '#22c55e';
+            }
+        }
+    }
+
+    function editExpense(expenseId) {
+        localStorage.setItem('editExpenseId', expenseId);
+        window.location.href = 'add-expense.html?edit=' + expenseId;
+    }
+
+    // ===== HELPER FUNCTIONS =====
+    function formatGroupDate(dateString) {
+        if (!dateString) return 'Tanpa tanggal';
+        
+        const date = new Date(dateString);
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        
+        if (date.toDateString() === today.toDateString()) {
+            return 'Hari Ini';
+        }
+        if (date.toDateString() === yesterday.toDateString()) {
+            return 'Kemarin';
+        }
+        
+        return date.toLocaleDateString('id-ID', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+    }
+
+    function formatExpenseTime(dateString) {
+        if (!dateString) return '';
+        
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        } catch (error) {
+            return '';
+        }
+    }
+
+    function formatCurrency(amount) {
+        try {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        } catch (error) {
+            return 'Rp 0';
+        }
+    }
+
+    function getCategoryIcon(category) {
+        const icons = {
+            'Makan': 'fas fa-utensils',
+            'Transportasi': 'fas fa-car',
+            'Hiburan': 'fas fa-film',
+            'Belanja': 'fas fa-shopping-bag',
+            'Kesehatan': 'fas fa-heart-pulse',
+            'Lainnya': 'fas fa-circle'
+        };
+        return icons[category] || icons['Lainnya'];
+    }
+
+    function showSimpleToast(message) {
+        console.log('Toast:', message);
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3B82F6;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            animation: fadeInOut 3s ease;
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function showSimpleLoading(show) {
+        const container = document.getElementById('expensesList');
+        if (!container) return;
+        
+        if (show) {
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px 20px;">
+                    <div style="
+                        width: 40px;
+                        height: 40px;
+                        border: 4px solid #f3f3f3;
+                        border-top: 4px solid #16A34A;
+                        border-radius: 50%;
+                        animation: spin 1s linear infinite;
+                        margin: 0 auto 20px;
+                    "></div>
+                    <p>Memuat data...</p>
+                </div>
+            `;
+        }
+    }
+
+    function showSimpleAlert(message) {
+        alert(message);
+    }
+
+    // ===== ADD CSS STYLES =====
+    const style = document.createElement('style');
+    style.textContent = `
+        /* Modal styles */
+        .expense-detail-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .expense-detail-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            z-index: 1001;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .expense-detail-modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .modal-close:hover {
+            background: #f3f4f6;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            color: #1f2937;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .detail-amount {
+            color: #16a34a;
+            font-size: 1.25rem;
+        }
+        
+        .detail-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .btn-primary, .btn-danger {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: #16a34a;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #15803d;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        /* Dark mode styles */
+        .dark-mode .modal-content {
+            background: #2d2d2d;
+            color: #ffffff;
+            border-color: #404040;
+        }
+        
+        .dark-mode .modal-header {
+            border-bottom-color: #404040;
+            background: #1e1e1e;
+        }
+        
+        .dark-mode .modal-close {
+            color: #b0b0b0;
+        }
+        
+        .dark-mode .modal-close:hover {
+            background: #404040;
+        }
+        
+        .dark-mode .detail-item {
+            border-bottom-color: #404040;
+        }
+        
+        .dark-mode .detail-label {
+            color: #b0b0b0;
+        }
+        
+        .dark-mode .detail-value {
+            color: #ffffff;
+        }
+        
+        .dark-mode .detail-actions {
+            border-top-color: #404040;
+        }
+        
+        .dark-mode .modal-backdrop {
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        /* Animations */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+            10% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            90% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // ===== INITIAL DARK MODE CHECK =====
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.darkModeManager) {
+            console.log('Dark mode active on history page:', window.darkModeManager.getMode());
+        }
+    });
+
+    // Fix swipe action colors in dark mode
+function fixSwipeActionColors() {
+    // Cek jika dark mode aktif
+    const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark' || 
+                      document.body.classList.contains('dark-mode');
+    
+    if (!isDarkMode) return;
+    
+    // Cari semua swipe actions
+    const swipeActions = document.querySelectorAll('.swipe-action');
+    
+    swipeActions.forEach(action => {
+        if (action.classList.contains('edit')) {
+            // EDIT button - HIJAU
+            action.style.cssText = `
+                background: linear-gradient(135deg, #10B981, #059669) !important;
+                color: white !important;
+                border: none !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 80px !important;
+                font-size: 20px !important;
+            `;
+            
+            // Icon di dalamnya
+            const icon = action.querySelector('i');
+            if (icon) {
+                icon.style.color = 'white !important';
+            }
+        }
+        
+        if (action.classList.contains('delete')) {
+            // DELETE button - MERAH
+            action.style.cssText = `
+                background: linear-gradient(135deg, #EF4444, #DC2626) !important;
+                color: white !important;
+                border: none !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 80px !important;
+                font-size: 20px !important;
+            `;
+            
+            // Icon di dalamnya
+            const icon = action.querySelector('i');
+            if (icon) {
+                icon.style.color = 'white !important';
+            }
+        }
+    });
+}
+
+// Jalankan saat halaman load
+document.addEventListener('DOMContentLoaded', fixSwipeActionColors);
+
+// Jalankan juga saat ada perubahan DOM (jika swipe actions ditambahkan dinamis)
+const observer = new MutationObserver(fixSwipeActionColors);
+observer.observe(document.body, { childList: true, subtree: true });
+
+// Jalankan dengan interval untuk memastikan
+setInterval(fixSwipeActionColors, 1000);
+</script>
+</body>
+</html>

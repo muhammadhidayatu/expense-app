@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tambah Pengeluaran - ExpenSave</title>
+    
+    <!-- Icons & PWA -->
+    <!-- Favicon Base64 (inline) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/dark-mode.js"></script>  
+    
+    <style>
+        .form-section {
+            margin-bottom: 32px;
+        }
+        
+        .voice-quick-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .voice-quick-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .amount-input {
+            font-size: 2.5rem;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        .amount-input::placeholder {
+            color: var(--text-tertiary);
+            font-size: 1.5rem;
+        }
+        
+        .number-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .number-btn {
+            height: 60px;
+            font-size: 1.5rem;
+            font-weight: 500;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .number-btn:hover {
+            background: var(--border-light);
+            transform: translateY(-2px);
+        }
+        
+        .number-btn.clear {
+            background: var(--error);
+            color: white;
+            border-color: var(--error);
+        }
+        
+        .number-btn.backspace {
+            background: var(--warning);
+            color: white;
+            border-color: var(--warning);
+        }
+        
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .category-badge.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .category-badge i {
+            font-size: 16px;
+        }
+
+        .dark .skeleton {
+            background: linear-gradient(90deg, #2d3748 25%, #4a5568 50%, #2d3748 75%);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="icon-btn" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+            <div class="header-right">
+                <h3 style="margin: 0; font-weight: 600;">Tambah Pengeluaran</h3>
+            </div>
+        </header>
+
+        <!-- Main Form -->
+        <main class="main-content">
+            <br>
+            <!-- Amount Input -->
+            <section class="form-section">
+                <div class="form-group">
+                    <label class="form-label">Jumlah Pengeluaran</label>
+                    <input type="text" 
+                           id="amountInput" 
+                           class="form-input amount-input" 
+                           placeholder="0"
+                           inputmode="numeric"
+                           autofocus>
+                    
+                    <!-- Quick Amount Buttons -->
+                    <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+                        <button class="btn-secondary" onclick="setAmount(10000)">10K</button>
+                        <button class="btn-secondary" onclick="setAmount(25000)">25K</button>
+                        <button class="btn-secondary" onclick="setAmount(50000)">50K</button>
+                        <button class="btn-secondary" onclick="setAmount(100000)">100K</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Category Selection -->
+            <section class="form-section">
+                <div class="form-group">
+                    <label class="form-label">Kategori</label>
+                    <div class="category-grid" id="categoryGrid">
+                        <!-- Categories will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Note Input -->
+            <section class="form-section">
+                <div class="form-group">
+                    <label class="form-label">Catatan (Opsional)</label>
+                    <textarea id="noteInput" 
+                              class="form-input" 
+                              rows="3" 
+                              placeholder="Misal: Beli kopi di Starbucks, Bensin motor, dll."></textarea>
+                </div>
+            </section>
+
+            <!-- Date Selection -->
+            <section class="form-section">
+                <div class="form-group">
+                    <label class="form-label">Tanggal</label>
+                    <input type="date" 
+                           id="dateInput" 
+                           class="form-input" 
+                           value="">
+                </div>
+            </section>
+
+            <!-- Save Button -->
+            <section class="form-section" style="margin-top: 40px;">
+                <button class="btn-primary" 
+                        id="saveButton" 
+                        style="width: 100%; padding: 18px; font-size: 1.1rem;">
+                    <i class="fas fa-save"></i> Simpan Pengeluaran
+                </button>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Statistik</span>
+            </a>
+            <a href="add-expense.html" class="nav-item active">
+                <div class="nav-add-btn">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <span>Tambah</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Riwayat</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Voice Modal (Same as in index.html) -->
+        <div class="modal" id="voiceModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Input Suara</h3>
+                    <button class="modal-close" id="closeVoiceModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="voice-input-container">
+                        <div class="wave-animation" id="waveAnimation" style="display: none;">
+                            <div></div>
+                            <div></div>
+                        </div>
+                        <button class="mic-btn" id="micButton">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <p class="voice-instruction">Tekan tombol mic dan ucapkan pengeluaran Anda</p>
+                        <div class="voice-result" id="voiceResult">
+                            <p>Contoh: "Beli kopi dua puluh ribu"</p>
+                        </div>
+                        <div class="voice-actions" id="voiceActions" style="display: none;">
+                            <button class="btn-secondary" id="cancelVoice">Batal</button>
+                            <button class="btn-primary" id="saveVoice">Simpan</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast">
+            <div class="toast-content">
+                <i class="toast-icon"></i>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="assets/js/storage-service.js"></script>
+    <script src="assets/js/expense-service.js"></script>
+    <script src="assets/js/speech-service.js"></script>
+    <script src="assets/js/ui-service.js"></script>
+    
+    <script>
+    // Global variables
+    let expenseService = null;
+    let selectedCategory = 'Makan';
+    let voiceExpenseData = null;
+
+    // Simple UIService fallback
+    const SimpleUIService = {
+        showLoading: function() {
+            console.log('Loading started...');
+            // Create simple loading overlay
+            const overlay = document.createElement('div');
+            overlay.id = 'simple-loading';
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                backdrop-filter: blur(3px);
+            `;
+            overlay.innerHTML = `
+                <div style="
+                    background: white;
+                    padding: 24px;
+                    border-radius: 16px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 16px;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                ">
+                    <div style="
+                        width: 40px;
+                        height: 40px;
+                        border: 4px solid #f3f3f3;
+                        border-top: 4px solid #16A34A;
+                        border-radius: 50%;
+                        animation: spin 1s linear infinite;
+                    "></div>
+                    <span style="font-weight: 500; color: #333;">Menyimpan...</span>
+                </div>
+            `;
+            
+            // Add spin animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(overlay);
+        },
+        
+        hideLoading: function() {
+            console.log('Loading finished');
+            const overlay = document.getElementById('simple-loading');
+            if (overlay) {
+                overlay.remove();
+            }
+        },
+        
+        showToast: function(message, type = 'info') {
+            console.log(`${type}: ${message}`);
+            
+            // Remove existing toast
+            const oldToast = document.querySelector('.simple-toast');
+            if (oldToast) oldToast.remove();
+            
+            // Create new toast
+            const toast = document.createElement('div');
+            toast.className = 'simple-toast';
+            
+            // Set colors based on type
+            let bgColor, borderColor;
+            switch(type) {
+                case 'success':
+                    bgColor = '#d1fae5';
+                    borderColor = '#10b981';
+                    break;
+                case 'error':
+                    bgColor = '#fee2e2';
+                    borderColor = '#ef4444';
+                    break;
+                case 'warning':
+                    bgColor = '#fef3c7';
+                    borderColor = '#f59e0b';
+                    break;
+                default:
+                    bgColor = '#dbeafe';
+                    borderColor = '#3b82f6';
+            }
+            
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100px);
+                background: ${bgColor};
+                color: #1f2937;
+                padding: 12px 24px;
+                border-radius: 12px;
+                border-left: 4px solid ${borderColor};
+                box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                z-index: 9998;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                opacity: 0;
+                transition: all 0.3s ease;
+                max-width: 90%;
+            `;
+            
+            // Icon based on type
+            let icon;
+            switch(type) {
+                case 'success': icon = '✓'; break;
+                case 'error': icon = '✗'; break;
+                case 'warning': icon = '⚠'; break;
+                default: icon = 'ℹ';
+            }
+            
+            toast.innerHTML = `
+                <span style="
+                    font-weight: bold;
+                    font-size: 18px;
+                    color: ${borderColor};
+                ">${icon}</span>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(-50%) translateY(0)';
+            }, 10);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(-20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        },
+        
+        vibrate: function(pattern) {
+            if (navigator.vibrate) {
+                navigator.vibrate(pattern);
+            }
+        }
+    };
+
+    // Use UIService if available, otherwise use our simple version
+    const uiService = window.UIService || SimpleUIService;
+
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+        initApp();
+    });
+
+    function initApp() {
+        console.log('Initializing app...');
+        
+        // Initialize services
+        try {
+            expenseService = new ExpenseService();
+            console.log('ExpenseService initialized');
+        } catch (error) {
+            console.error('Failed to initialize ExpenseService:', error);
+            uiService.showToast('Gagal memuat aplikasi', 'error');
+            return;
+        }
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        const dateInput = document.getElementById('dateInput');
+        if (dateInput) {
+            dateInput.value = today;
+        }
+        
+        // Initialize categories
+        initCategories();
+        
+        // Setup event listeners
+        setupEventListeners();
+        
+        // Initialize amount input
+        initAmountInput();
+        
+        console.log('App initialized successfully');
+    }
+
+    function initCategories() {
+        const categories = expenseService ? expenseService.categories : ['Makan', 'Transportasi', 'Hiburan', 'Belanja', 'Kesehatan', 'Lainnya'];
+        const container = document.getElementById('categoryGrid');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        categories.forEach(category => {
+            const icon = getCategoryIcon(category);
+            const item = document.createElement('div');
+            item.className = `category-item ${category === selectedCategory ? 'selected' : ''}`;
+            item.setAttribute('data-category', category);
+            item.innerHTML = `
+                <div class="category-icon">
+                    <i class="${icon}"></i>
+                </div>
+                <div class="category-name">${category}</div>
+            `;
+            
+            item.addEventListener('click', () => {
+                // Remove selected class from all items
+                document.querySelectorAll('.category-item').forEach(el => {
+                    el.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked item
+                item.classList.add('selected');
+                selectedCategory = category;
+                console.log('Selected category:', category);
+            });
+            
+            container.appendChild(item);
+        });
+    }
+
+    function getCategoryIcon(category) {
+        const icons = {
+            'Makan': 'fas fa-utensils',
+            'Transportasi': 'fas fa-car',
+            'Hiburan': 'fas fa-film',
+            'Belanja': 'fas fa-shopping-bag',
+            'Kesehatan': 'fas fa-heart-pulse',
+            'Lainnya': 'fas fa-circle'
+        };
+        return icons[category] || icons['Lainnya'];
+    }
+
+    function initAmountInput() {
+        const amountInput = document.getElementById('amountInput');
+        if (!amountInput) return;
+        
+        // Format input on blur
+        amountInput.addEventListener('blur', () => {
+            formatAmountInput();
+        });
+        
+        // Allow only numbers
+        amountInput.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^\d]/g, '');
+            
+            if (value) {
+                value = parseInt(value).toLocaleString('id-ID');
+            }
+            
+            e.target.value = value;
+        });
+    }
+
+    function formatAmountInput() {
+        const input = document.getElementById('amountInput');
+        if (!input) return;
+        
+        let value = input.value.replace(/[^\d]/g, '');
+        
+        if (value) {
+            value = parseInt(value);
+            input.value = value.toLocaleString('id-ID');
+        }
+    }
+
+    function getAmountValue() {
+        const input = document.getElementById('amountInput');
+        if (!input) return 0;
+        
+        const value = input.value.replace(/[^\d]/g, '');
+        return value ? parseInt(value) : 0;
+    }
+
+    function setAmount(amount) {
+        const input = document.getElementById('amountInput');
+        if (!input) return;
+        
+        input.value = amount.toLocaleString('id-ID');
+        input.focus();
+    }
+
+    function setupEventListeners() {
+        // Save button
+        const saveButton = document.getElementById('saveButton');
+        if (saveButton) {
+            saveButton.addEventListener('click', saveExpense);
+            console.log('Save button listener added');
+        } else {
+            console.error('Save button not found!');
+        }
+        
+        // Voice quick button
+        const voiceBtn = document.getElementById('voiceQuickBtn');
+        if (voiceBtn) {
+            voiceBtn.addEventListener('click', openVoiceModal);
+        }
+        
+        // Voice modal events
+        const closeVoiceModal = document.getElementById('closeVoiceModal');
+        if (closeVoiceModal) {
+            closeVoiceModal.addEventListener('click', function() {
+                const modal = document.getElementById('voiceModal');
+                if (modal) modal.classList.remove('active');
+            });
+        }
+        
+        const micButton = document.getElementById('micButton');
+        if (micButton) {
+            micButton.addEventListener('click', toggleVoiceRecording);
+        }
+        
+        const cancelVoice = document.getElementById('cancelVoice');
+        if (cancelVoice) {
+            cancelVoice.addEventListener('click', cancelVoiceInput);
+        }
+        
+        const saveVoice = document.getElementById('saveVoice');
+        if (saveVoice) {
+            saveVoice.addEventListener('click', saveVoiceInput);
+        }
+        
+        // Quick amount buttons
+        document.querySelectorAll('.btn-secondary').forEach(btn => {
+            if (btn.textContent.includes('K')) {
+                btn.addEventListener('click', function() {
+                    const amount = parseInt(this.textContent.replace('K', '000'));
+                    setAmount(amount);
+                });
+            }
+        });
+    }
+
+    async function saveExpense() {
+        try {
+            console.log('Saving expense...');
+            
+            const amount = getAmountValue();
+            const noteInput = document.getElementById('noteInput');
+            const dateInput = document.getElementById('dateInput');
+            
+            const note = noteInput ? noteInput.value.trim() : '';
+            const date = dateInput ? dateInput.value : new Date().toISOString().split('T')[0];
+            
+            console.log('Expense data:', { amount, note, date, category: selectedCategory });
+            
+            // Validation
+            if (amount <= 0) {
+                uiService.showToast('Masukkan jumlah yang valid', 'error');
+                const amountInput = document.getElementById('amountInput');
+                if (amountInput) amountInput.focus();
+                return;
+            }
+            
+            if (!date) {
+                uiService.showToast('Pilih tanggal', 'error');
+                return;
+            }
+            
+            const expenseData = {
+                amount,
+                category: selectedCategory,
+                note,
+                date
+            };
+            
+            // Show loading
+            uiService.showLoading();
+            
+            // Add delay untuk melihat loading (opsional)
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const savedExpense = await expenseService.addExpense(expenseData);
+            console.log('Expense saved:', savedExpense);
+            
+            uiService.showToast('Pengeluaran berhasil disimpan!', 'success');
+            
+            // Haptic feedback
+            uiService.vibrate([50]);
+            
+            // Clear form
+            const amountInput = document.getElementById('amountInput');
+            if (amountInput) amountInput.value = '';
+            
+            if (noteInput) noteInput.value = '';
+            
+            if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+            
+            // Reset to default category
+            selectedCategory = 'Makan';
+            initCategories();
+            
+            // Redirect to home after delay
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+            
+        } catch (error) {
+            console.error('Error saving expense:', error);
+            uiService.showToast(`Gagal menyimpan: ${error.message}`, 'error');
+        } finally {
+            uiService.hideLoading();
+        }
+    }
+
+    // Voice input functions
+    function openVoiceModal() {
+        const modal = document.getElementById('voiceModal');
+        if (modal) {
+            modal.classList.add('active');
+            uiService.showToast('Tekan tombol mic untuk mulai merekam', 'info');
+        }
+    }
+
+    async function toggleVoiceRecording() {
+        const micButton = document.getElementById('micButton');
+        const waveAnimation = document.getElementById('waveAnimation');
+        const voiceActions = document.getElementById('voiceActions');
+        const voiceResult = document.getElementById('voiceResult');
+        
+        if (!micButton) return;
+        
+        // Create speech service if not exists
+        if (!window.speechService) {
+            try {
+                window.speechService = new SpeechService();
+            } catch (error) {
+                uiService.showToast('Browser tidak mendukung voice input', 'error');
+                return;
+            }
+        }
+        
+        if (!window.speechService.isRecording) {
+            // Start recording
+            micButton.classList.add('listening');
+            if (waveAnimation) waveAnimation.style.display = 'inline-block';
+            if (voiceActions) voiceActions.style.display = 'none';
+            if (voiceResult) voiceResult.innerHTML = '<p>Mendengarkan...</p>';
+            
+            try {
+                const transcript = await window.speechService.startRecording();
+                if (voiceResult) {
+                    voiceResult.innerHTML = `<p><strong>Hasil:</strong> ${transcript}</p>`;
+                    
+                    // Parse the transcript
+                    const parsedExpense = parseVoiceInput(transcript);
+                    voiceExpenseData = parsedExpense;
+                    
+                    if (parsedExpense.amount > 0) {
+                        voiceResult.innerHTML += `
+                            <p><strong>Parsed:</strong> ${parsedExpense.note} - Rp ${parsedExpense.amount.toLocaleString('id-ID')}</p>
+                        `;
+                        
+                        // Auto-fill form
+                        const amountInput = document.getElementById('amountInput');
+                        if (amountInput) amountInput.value = parsedExpense.amount.toLocaleString('id-ID');
+                        
+                        const noteInput = document.getElementById('noteInput');
+                        if (noteInput) noteInput.value = parsedExpense.note;
+                        
+                        // Select category
+                        selectedCategory = parsedExpense.category;
+                        initCategories();
+                        
+                    } else {
+                        voiceResult.innerHTML += `
+                            <p><strong>Catatan:</strong> Masukkan jumlah secara manual</p>
+                        `;
+                        const noteInput = document.getElementById('noteInput');
+                        if (noteInput) noteInput.value = parsedExpense.note;
+                    }
+                    
+                    if (voiceActions) voiceActions.style.display = 'flex';
+                }
+                
+            } catch (error) {
+                if (voiceResult) {
+                    voiceResult.innerHTML = `<p style="color: var(--error);">Error: ${error.message}</p>`;
+                }
+                uiService.showToast(`Error: ${error.message}`, 'error');
+            }
+            
+            micButton.classList.remove('listening');
+            if (waveAnimation) waveAnimation.style.display = 'none';
+            
+        } else {
+            // Stop recording
+            window.speechService.stopRecording();
+            micButton.classList.remove('listening');
+            if (waveAnimation) waveAnimation.style.display = 'none';
+        }
+    }
+
+    function parseVoiceInput(transcript) {
+        // Simple parser for Indonesian voice input
+        const patterns = [
+            { regex: /beli\s+(.+?)\s+(\d+)\s*ribu/i, group: 2, multiplier: 1000 },
+            { regex: /(\d+)\s*ribu\s+untuk\s+(.+)/i, group: 1, multiplier: 1000 },
+            { regex: /(\d+)\s*rupiah\s+(.+)/i, group: 1, multiplier: 1 },
+            { regex: /(.+?)\s+(\d+)$/i, group: 2, multiplier: 1 }
+        ];
+        
+        for (const pattern of patterns) {
+            const match = transcript.match(pattern.regex);
+            if (match) {
+                const amount = parseInt(match[pattern.group]) * pattern.multiplier;
+                const note = match[pattern.group === 1 ? 2 : 1].trim();
+                const category = detectCategory(note);
+                
+                return { amount, note, category, date: new Date().toISOString().split('T')[0] };
+            }
+        }
+        
+        return {
+            amount: 0,
+            note: transcript,
+            category: 'Lainnya',
+            date: new Date().toISOString().split('T')[0]
+        };
+    }
+
+    function detectCategory(note) {
+        const lowerNote = note.toLowerCase();
+        const keywords = {
+            'Makan': ['makan', 'makanan', 'restoran', 'warung', 'kafe', 'kopi'],
+            'Transportasi': ['transport', 'bensin', 'bbm', 'gojek', 'grab', 'taksi'],
+            'Belanja': ['belanja', 'shopping', 'mall', 'supermarket', 'market'],
+            'Hiburan': ['hiburan', 'nonton', 'film', 'sinema', 'bioskop', 'game'],
+            'Kesehatan': ['kesehatan', 'obat', 'dokter', 'rumah sakit', 'klinik']
+        };
+        
+        for (const [category, words] of Object.entries(keywords)) {
+            if (words.some(word => lowerNote.includes(word))) {
+                return category;
+            }
+        }
+        
+        return 'Lainnya';
+    }
+
+    function cancelVoiceInput() {
+        const voiceResult = document.getElementById('voiceResult');
+        const voiceActions = document.getElementById('voiceActions');
+        
+        if (voiceResult) voiceResult.innerHTML = '<p>Contoh: "Beli kopi dua puluh ribu"</p>';
+        if (voiceActions) voiceActions.style.display = 'none';
+        voiceExpenseData = null;
+    }
+
+    async function saveVoiceInput() {
+        if (!voiceExpenseData || voiceExpenseData.amount === 0) {
+            const amount = getAmountValue();
+            const noteInput = document.getElementById('noteInput');
+            const dateInput = document.getElementById('dateInput');
+            
+            const note = noteInput ? noteInput.value.trim() : '';
+            const date = dateInput ? dateInput.value : new Date().toISOString().split('T')[0];
+            
+            if (amount <= 0) {
+                uiService.showToast('Masukkan jumlah yang valid', 'error');
+                return;
+            }
+            
+            voiceExpenseData = {
+                amount,
+                category: selectedCategory,
+                note,
+                date
+            };
+        }
+        
+        try {
+            uiService.showLoading();
+            await expenseService.addExpense(voiceExpenseData);
+            
+            uiService.showToast('Pengeluaran berhasil disimpan!', 'success');
+            uiService.vibrate([50]);
+            
+            // Close modal
+            const modal = document.getElementById('voiceModal');
+            if (modal) modal.classList.remove('active');
+            
+            // Clear form and redirect
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+            
+        } catch (error) {
+            uiService.showToast(`Gagal menyimpan: ${error.message}`, 'error');
+        } finally {
+            uiService.hideLoading();
+        }
+    }
+</script>
+</body>
+</html>

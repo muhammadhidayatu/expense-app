@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Statistik - ExpenSave</title>
+    
+    <!-- Favicon Base64 (inline) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/dark-mode.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .stat-box {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .stat-number {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--primary);
+            margin: var(--space-xs) 0;
+        }
+        
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+        
+        .chart-section {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .chart-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+            color: var(--text-primary);
+        }
+        
+        .chart-placeholder {
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-tertiary);
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+        
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-md);
+        }
+        
+        .insight-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .insight-card .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            background: var(--primary-extra-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: var(--space-md);
+        }
+        
+        .insight-card.warning .icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .insight-card.success .icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .insight-card.info .icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+        }
+        
+        .insight-title {
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+            color: var(--text-primary);
+        }
+        
+        .insight-description {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            line-height: 1.5;
+        }
+        
+        /* Category Breakdown Styles - DIUBAH */
+        .category-breakdown-container {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .category-breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+            margin-top: var(--space-md);
+        }
+        
+        .category-breakdown-item {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .category-breakdown-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .category-breakdown-header {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+            margin-bottom: 6px;
+        }
+        
+        .category-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid var(--border);
+            background: var(--background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        .category-checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .category-checkbox.checked::after {
+            content: "✓";
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .category-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .category-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .category-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: var(--font-size-md);
+        }
+        
+        .category-percent {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: var(--font-size-sm);
+            background: var(--primary-extra-light);
+            padding: 2px 10px;
+            border-radius: var(--radius-full);
+        }
+        
+        .category-amount {
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-left: 0;
+            font-size: var(--font-size-md);
+        }
+        
+        .category-progress {
+            margin-top: 8px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .category-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 0; /* Mulai dari 0 untuk animasi */
+        }
+        
+        .period-selector {
+            display: flex;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 4px;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .period-btn {
+            flex: 1;
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+        
+        .period-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--font-size-sm);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            margin-left: 8px;
+        }
+        
+        .trend-up {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .trend-down {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+        
+        .trend-neutral {
+            background: rgba(156, 163, 175, 0.1);
+            color: var(--text-tertiary);
+        }
+        
+        .export-section {
+            margin-top: var(--space-xl);
+            padding: var(--space-lg);
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            text-align: center;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: var(--space-md);
+            margin-top: var(--space-md);
+        }
+        
+        .export-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border);
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border-radius: var(--radius-lg);
+            font-family: var(--font-sans);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+        
+        .export-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .export-btn.csv {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .export-btn.pdf {
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .dark .skeleton {
+            background: linear-gradient(90deg, #2d3748 25%, #4a5568 50%, #2d3748 75%);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="icon-btn" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+            <div class="header-right">
+                <h3 style="margin: 0; font-weight: 600;">Statistik</h3>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <br>
+            <!-- Period Selector -->
+            <div class="period-selector">
+                <button class="period-btn active" data-period="month">Bulan Ini</button>
+                <button class="period-btn" data-period="lastMonth">Bulan Lalu</button>
+                <button class="period-btn" data-period="year">Tahun Ini</button>
+                <button class="period-btn" data-period="all">Semua</button>
+            </div>
+
+            <!-- Overview Stats -->
+            <section class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Total Pengeluaran</div>
+                    <div class="stat-number" id="totalExpense">Rp 0</div>
+                    <div class="stat-label" id="totalChange">vs bulan lalu</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Rata-rata Harian</div>
+                    <div class="stat-number" id="dailyAverage">Rp 0</div>
+                    <div class="stat-label">per hari</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Jumlah Transaksi</div>
+                    <div class="stat-number" id="transactionCount">0</div>
+                    <div class="stat-label">transaksi</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Pengeluaran Tertinggi</div>
+                    <div class="stat-number" id="largestExpense">Rp 0</div>
+                    <div class="stat-label" id="largestCategory">-</div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="chart-section">
+                <h3 class="chart-title">Distribusi Kategori</h3>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Monthly Trend -->
+            <section class="chart-section">
+                <h3 class="chart-title">Trend Bulanan</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyTrendChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Category Breakdown - DIUBAH -->
+            <section class="chart-section">
+                <h3 class="chart-title">Rincian per Kategori</h3>
+                <div class="category-breakdown-container">
+                    <div id="categoryBreakdown">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Insights -->
+            <section class="chart-section">
+                <h3 class="chart-title">Insight & Rekomendasi</h3>
+                <div class="insights-grid" id="insightsContainer">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </section>
+    
+            <!-- Export Section -->
+            <section class="export-section">
+                <h3 class="chart-title">Export Data</h3>
+                <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">
+                    Simpan data statistik Anda dalam berbagai format
+                </p>
+                <div class="export-buttons">
+                    <button class="export-btn csv" id="exportCSV">
+                        <i class="fas fa-file-csv"></i> CSV
+                    </button>
+                    <button class="export-btn pdf" id="exportPDF">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="export-btn" id="printReport">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="statistics.html" class="nav-item active">
+                <i class="fas fa-chart-pie"></i>
+                <span>Statistik</span>
+            </a>
+            <a href="add-expense.html" class="nav-item">
+                <div class="nav-add-btn">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <span>Tambah</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Riwayat</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Toast -->
+        <div class="toast" id="toast">
+            <div class="toast-content">
+                <i class="toast-icon"></i>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="assets/js/expense-service.js"></script>
+    
+    <script>
+    let expenseService = null;
+    let currentPeriod = 'month';
+    
+    // Inisialisasi chart variables
+    window.categoryChart = null;
+    window.monthlyTrendChart = null;
+
+    // ===== UIService Implementation =====
+    const StatisticsUIService = {
+        showLoading: function() {
+            const loadingElement = document.getElementById('loadingSpinner');
+            if (loadingElement) {
+                loadingElement.style.display = 'block';
+            }
+            console.log('Loading statistics...');
+        },
+        
+        hideLoading: function() {
+            const loadingElement = document.getElementById('loadingSpinner');
+            if (loadingElement) {
+                loadingElement.style.display = 'none';
+            }
+            console.log('Loading complete');
+        },
+        
+        showToast: function(message, type = 'info') {
+            console.log(`${type.toUpperCase()}: ${message}`);
+            
+            // Remove existing toasts
+            const existingToasts = document.querySelectorAll('.toast');
+            existingToasts.forEach(toast => toast.remove());
+            
+            // Create new toast
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            
+            // Add to DOM
+            document.body.appendChild(toast);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 3000);
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initApp();
+    });
+
+    function initApp() {
+        expenseService = new ExpenseService();
+        setupEventListeners();
+        loadStatistics();
+    }
+
+    function setupEventListeners() {
+        // Period buttons
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active button
+                document.querySelectorAll('.period-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                btn.classList.add('active');
+                
+                // Update period and reload data
+                currentPeriod = btn.dataset.period;
+                loadStatistics();
+            });
+        });
+
+        // Export buttons
+        const exportCSV = document.getElementById('exportCSV');
+        if (exportCSV) {
+            exportCSV.addEventListener('click', exportToCSV);
+        }
+
+        const exportPDF = document.getElementById('exportPDF');
+        if (exportPDF) {
+            exportPDF.addEventListener('click', exportToPDF);
+        }
+
+        const printReport = document.getElementById('printReport');
+        if (printReport) {
+            printReport.addEventListener('click', printReportFunction);
+        }
+    }
+
+    async function loadStatistics() {
+        try {
+            StatisticsUIService.showLoading();
+            
+            const { startDate, endDate } = getDateRangeForPeriod(currentPeriod);
+            const expenses = await expenseService.getExpensesByDateRange(startDate, endDate);
+            const stats = await calculateStatistics(expenses);
+            const categoryBreakdown = await expenseService.getCategoryBreakdown();
+            
+            console.log('Statistics loaded:', { 
+                expenseCount: expenses.length, 
+                stats, 
+                breakdown: Object.keys(categoryBreakdown).length 
+            });
+            
+            // Update overview stats
+            updateOverviewStats(stats);
+            
+            // Render charts
+            renderCategoryChart(categoryBreakdown);
+            renderMonthlyTrendChart(expenses);
+            
+            // Render category breakdown - dengan progress yang sinkron
+            renderCategoryBreakdown(categoryBreakdown);
+            
+            // Generate insights
+            generateInsights(stats, categoryBreakdown);
+            
+        } catch (error) {
+            console.error('Error loading statistics:', error);
+            StatisticsUIService.showToast('Gagal memuat statistik: ' + error.message, 'error');
+        } finally {
+            StatisticsUIService.hideLoading();
+        }
+    }
+
+    function getDateRangeForPeriod(period) {
+        const now = new Date();
+        let startDate, endDate;
+
+        switch (period) {
+            case 'month':
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                break;
+            case 'lastMonth':
+                startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                endDate = new Date(now.getFullYear(), now.getMonth(), 0);
+                break;
+            case 'year':
+                startDate = new Date(now.getFullYear(), 0, 1);
+                endDate = new Date(now.getFullYear(), 11, 31);
+                break;
+            case 'all':
+            default:
+                startDate = new Date(2000, 0, 1);
+                endDate = new Date(2100, 0, 1);
+                break;
+        }
+
+        return { startDate, endDate };
+    }
+
+    async function calculateStatistics(expenses) {
+        if (expenses.length === 0) {
+            return {
+                total: 0,
+                count: 0,
+                dailyAverage: 0,
+                largestExpense: 0,
+                largestExpenseCategory: '',
+                previousPeriodTotal: 0,
+                changePercentage: 0
+            };
+        }
+
+        // Calculate total and count
+        const total = expenses.reduce((sum, exp) => sum + (exp.amount || 0), 0);
+        const count = expenses.length;
+
+        // Calculate daily average
+        const dates = [...new Set(expenses.map(exp => exp.date).filter(Boolean))];
+        const dailyAverage = dates.length > 0 ? total / dates.length : 0;
+
+        // Find largest expense
+        const largestExpense = expenses.reduce((max, exp) => 
+            (exp.amount || 0) > (max.amount || 0) ? exp : max, expenses[0]
+        );
+
+        // Calculate change from previous period
+        let previousPeriodTotal = 0;
+        let changePercentage = 0;
+
+        if (currentPeriod === 'month') {
+            const lastMonth = new Date();
+            lastMonth.setMonth(lastMonth.getMonth() - 1);
+            const lastMonthExpenses = await expenseService.getMonthlyExpenses(
+                lastMonth.getFullYear(),
+                lastMonth.getMonth() + 1
+            );
+            previousPeriodTotal = lastMonthExpenses.reduce((sum, exp) => sum + (exp.amount || 0), 0);
+            
+            if (previousPeriodTotal > 0) {
+                changePercentage = ((total - previousPeriodTotal) / previousPeriodTotal) * 100;
+            }
+        }
+
+        return {
+            total,
+            count,
+            dailyAverage,
+            largestExpense: largestExpense.amount || 0,
+            largestExpenseCategory: largestExpense.category || 'Lainnya',
+            previousPeriodTotal,
+            changePercentage
+        };
+    }
+
+    function updateOverviewStats(stats) {
+        // Total expense
+        const totalExpense = document.getElementById('totalExpense');
+        if (totalExpense) {
+            totalExpense.textContent = formatCurrency(stats.total);
+        }
+        
+        // Change percentage
+        const totalChange = document.getElementById('totalChange');
+        if (totalChange) {
+            if (stats.previousPeriodTotal > 0) {
+                const changeText = stats.changePercentage >= 0 ? 
+                    `+${stats.changePercentage.toFixed(1)}%` : 
+                    `${stats.changePercentage.toFixed(1)}%`;
+                
+                const trendClass = stats.changePercentage > 0 ? 'trend-up' : 
+                                 stats.changePercentage < 0 ? 'trend-down' : 'trend-neutral';
+                
+                totalChange.innerHTML = `vs bulan lalu <span class="trend-indicator ${trendClass}">${changeText}</span>`;
+            } else {
+                totalChange.textContent = 'vs bulan lalu';
+            }
+        }
+        
+        // Daily average
+        const dailyAverage = document.getElementById('dailyAverage');
+        if (dailyAverage) {
+            dailyAverage.textContent = formatCurrency(Math.round(stats.dailyAverage));
+        }
+        
+        // Transaction count
+        const transactionCount = document.getElementById('transactionCount');
+        if (transactionCount) {
+            transactionCount.textContent = stats.count;
+        }
+        
+        // Largest expense
+        const largestExpense = document.getElementById('largestExpense');
+        if (largestExpense) {
+            largestExpense.textContent = formatCurrency(stats.largestExpense);
+        }
+        
+        const largestCategory = document.getElementById('largestCategory');
+        if (largestCategory) {
+            largestCategory.textContent = stats.largestExpenseCategory || '-';
+        }
+    }
+
+    function formatCurrency(amount) {
+        try {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        } catch (error) {
+            return 'Rp 0';
+        }
+    }
+
+    function renderCategoryChart(breakdown) {
+        const ctx = document.getElementById('categoryChart');
+        if (!ctx) return;
+        
+        const categories = Object.keys(breakdown);
+        const amounts = categories.map(cat => breakdown[cat].total);
+        
+        // Cek dan destroy chart yang sudah ada
+        if (window.categoryChart && typeof window.categoryChart.destroy === 'function') {
+            window.categoryChart.destroy();
+        }
+        window.categoryChart = null;
+        
+        // Jika tidak ada data, tampilkan placeholder
+        if (categories.length === 0 || amounts.reduce((a, b) => a + b, 0) === 0) {
+            const container = ctx.parentElement;
+            if (container) {
+                container.innerHTML = `
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-pie" style="font-size: 48px; opacity: 0.5;"></i>
+                        <p>Tidak ada data kategori untuk ditampilkan</p>
+                    </div>
+                `;
+            }
+            return;
+        }
+        
+        // Generate colors
+        const colors = generateColors(categories.length);
+        
+        try {
+            // Create chart
+            window.categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: amounts,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--background').trim()
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animations: {
+                        animateScale: true,
+                        animateRotate: true,
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    family: 'Poppins, sans-serif'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        } catch (error) {
+            console.error('Error creating category chart:', error);
+            const container = ctx.parentElement;
+            if (container) {
+                container.innerHTML = `
+                    <div class="chart-placeholder">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #ef4444;"></i>
+                        <p>Gagal memuat grafik kategori</p>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    function generateColors(count) {
+        const baseColors = [
+            '#16A34A', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6',
+            '#EC4899', '#14B8A6', '#84CC16', '#F97316', '#6366F1'
+        ];
+        
+        if (count <= baseColors.length) {
+            return baseColors.slice(0, count);
+        }
+        
+        // Generate additional colors if needed
+        const additionalColors = [];
+        for (let i = baseColors.length; i < count; i++) {
+            const hue = (i * 137.508) % 360;
+            additionalColors.push(`hsl(${hue}, 70%, 60%)`);
+        }
+        
+        return [...baseColors, ...additionalColors];
+    }
+
+    function renderMonthlyTrendChart(expenses) {
+        const ctx = document.getElementById('monthlyTrendChart');
+        if (!ctx) return;
+        
+        // Cek dan destroy chart yang sudah ada
+        if (window.monthlyTrendChart && typeof window.monthlyTrendChart.destroy === 'function') {
+            window.monthlyTrendChart.destroy();
+        }
+        window.monthlyTrendChart = null;
+        
+        // Group expenses by day
+        const dailyTotals = {};
+        let hasData = false;
+        
+        expenses.forEach(exp => {
+            if (exp.date) {
+                try {
+                    const date = new Date(exp.date);
+                    if (!isNaN(date.getTime())) {
+                        const day = date.getDate();
+                        dailyTotals[day] = (dailyTotals[day] || 0) + (exp.amount || 0);
+                        hasData = true;
+                    }
+                } catch (error) {
+                    console.warn('Invalid date in expense:', exp);
+                }
+            }
+        });
+        
+        // Jika tidak ada data, tampilkan placeholder
+        if (!hasData) {
+            const container = ctx.parentElement;
+            if (container) {
+                container.innerHTML = `
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-line" style="font-size: 48px; opacity: 0.5;"></i>
+                        <p>Tidak ada data tren untuk ditampilkan</p>
+                    </div>
+                `;
+            }
+            return;
+        }
+        
+        // Create labels and data for current month
+        const now = new Date();
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const labels = Array.from({length: daysInMonth}, (_, i) => i + 1);
+        const data = labels.map(day => dailyTotals[day] || 0);
+        
+        // Cek apakah ada data yang valid
+        const totalData = data.reduce((a, b) => a + b, 0);
+        if (totalData === 0) {
+            const container = ctx.parentElement;
+            if (container) {
+                container.innerHTML = `
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-line" style="font-size: 48px; opacity: 0.5;"></i>
+                        <p>Tidak ada pengeluaran untuk bulan ini</p>
+                    </div>
+                `;
+            }
+            return;
+        }
+        
+        try {
+            // Create chart
+            window.monthlyTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pengeluaran Harian',
+                        data: data,
+                        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(),
+                        backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animations: {
+                        tension: {
+                            duration: 1500,
+                            easing: 'easeOutQuart'
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return formatCurrency(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    if (value >= 1000000) {
+                                        return 'Rp' + (value / 1000000).toFixed(1) + 'jt';
+                                    } else if (value >= 1000) {
+                                        return 'Rp' + (value / 1000).toFixed(0) + 'rb';
+                                    }
+                                    return 'Rp' + value;
+                                }
+                            },
+                            grid: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--border').trim()
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--border').trim()
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Error creating monthly trend chart:', error);
+            const container = ctx.parentElement;
+            if (container) {
+                container.innerHTML = `
+                    <div class="chart-placeholder">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #ef4444;"></i>
+                        <p>Gagal memuat grafik tren</p>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    // Function renderCategoryBreakdown - DIPERBAIKI dengan animasi progress sinkron
+    function renderCategoryBreakdown(breakdown) {
+        const container = document.getElementById('categoryBreakdown');
+        if (!container) return;
+        
+        if (Object.keys(breakdown).length === 0) {
+            container.innerHTML = `
+                <div class="chart-placeholder" style="min-height: 200px;">
+                    <i class="fas fa-chart-pie" style="font-size: 48px;"></i>
+                    <p>Belum ada data kategori</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Sort categories by total amount (descending)
+        const sortedCategories = Object.entries(breakdown)
+            .sort(([, a], [, b]) => b.total - a.total);
+        
+        // Calculate total for percentages
+        const totalAmount = sortedCategories.reduce((sum, [, data]) => sum + data.total, 0);
+        
+        let html = '<div class="category-breakdown-list">';
+        
+        sortedCategories.forEach(([category, data], index) => {
+            const formattedAmount = formatCurrency(data.total);
+            const percentage = totalAmount > 0 ? Math.round((data.total / totalAmount) * 100) : 0;
+            
+            // Gunakan data dari breakdown atau default
+            const categoryName = category || 'Lainnya';
+            const isChecked = data.total > 0 && percentage > 10; // Contoh: centang jika lebih dari 10%
+            
+            html += `
+                <div class="category-breakdown-item">
+                    <div class="category-breakdown-header">
+                        <div class="category-checkbox ${isChecked ? 'checked' : ''}" 
+                             data-category="${categoryName}" 
+                             data-checked="${isChecked}">
+                        </div>
+                        <div class="category-info">
+                            <div class="category-name-row">
+                                <span class="category-name">${categoryName}</span>
+                                <span class="category-percent">${percentage}%</span>
+                            </div>
+                            <div class="category-amount">${formattedAmount}</div>
+                        </div>
+                    </div>
+                    <div class="category-progress">
+                        <div class="category-progress-fill" 
+                             data-percentage="${percentage}" 
+                             style="width: 0%; transition-delay: ${index * 0.2}s;">
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        container.innerHTML = html;
+        
+        // Animasikan semua progress bar secara sinkron dengan delay bertahap
+        setTimeout(() => {
+            const progressBars = container.querySelectorAll('.category-progress-fill');
+            progressBars.forEach((bar, index) => {
+                const percentage = bar.getAttribute('data-percentage');
+                setTimeout(() => {
+                    bar.style.width = `${percentage}%`;
+                }, index * 200); // Delay bertahap untuk efek cascade
+            });
+        }, 100);
+        
+        // Tambahkan event listener untuk checkbox
+        container.querySelectorAll('.category-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', function() {
+                const isCurrentlyChecked = this.classList.contains('checked');
+                this.classList.toggle('checked');
+                this.setAttribute('data-checked', !isCurrentlyChecked);
+                
+                // Simpan status ke localStorage atau backend jika perlu
+                const category = this.getAttribute('data-category');
+                console.log(`Category ${category} ${!isCurrentlyChecked ? 'checked' : 'unchecked'}`);
+            });
+        });
+    }
+
+    function getCategoryIcon(category) {
+        const icons = {
+            'Makan': 'fas fa-utensils',
+            'Transportasi': 'fas fa-car',
+            'Hiburan': 'fas fa-film',
+            'Belanja': 'fas fa-shopping-bag',
+            'Kesehatan': 'fas fa-heart-pulse',
+            'Lainnya': 'fas fa-circle'
+        };
+        return icons[category] || icons['Lainnya'];
+    }
+
+    function generateInsights(stats, breakdown) {
+        const container = document.getElementById('insightsContainer');
+        if (!container) return;
+        
+        if (stats.count === 0) {
+            container.innerHTML = `
+                <div class="insight-card">
+                    <div class="icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4 class="insight-title">Mulai Mencatat</h4>
+                    <p class="insight-description">
+                        Tambahkan pengeluaran pertama Anda untuk mulai melihat insight dan statistik.
+                    </p>
+                </div>
+            `;
+            return;
+        }
+        
+        const insights = [];
+        
+        // Insight 1: Total spending
+        insights.push({
+            type: stats.total > 1000000 ? 'warning' : 'success',
+            icon: 'fas fa-coins',
+            title: 'Total Pengeluaran',
+            description: `Anda telah menghabiskan ${formatCurrency(stats.total)} ${getPeriodText()}.`
+        });
+        
+        // Insight 2: Daily average
+        insights.push({
+            type: stats.dailyAverage > 50000 ? 'warning' : 'info',
+            icon: 'fas fa-calendar-day',
+            title: 'Rata-rata Harian',
+            description: `Rata-rata pengeluaran harian Anda adalah ${formatCurrency(Math.round(stats.dailyAverage))}.`
+        });
+        
+        // Insight 3: Largest category
+        const largestCategory = Object.entries(breakdown)
+            .sort(([, a], [, b]) => b.total - a.total)[0];
+        
+        if (largestCategory) {
+            insights.push({
+                type: 'info',
+                icon: 'fas fa-chart-pie',
+                title: 'Kategori Terbesar',
+                description: `${largestCategory[0]} adalah kategori pengeluaran terbesar Anda (${Math.round((largestCategory[1].total / stats.total) * 100)}%).`
+            });
+        }
+        
+        // Insight 4: Number of transactions
+        insights.push({
+            type: stats.count > 30 ? 'warning' : 'success',
+            icon: 'fas fa-receipt',
+            title: 'Frekuensi Transaksi',
+            description: `Anda melakukan ${stats.count} transaksi ${getPeriodText(true)}.`
+        });
+        
+        // Render insights
+        let html = '';
+        insights.forEach(insight => {
+            html += `
+                <div class="insight-card ${insight.type}">
+                    <div class="icon">
+                        <i class="${insight.icon}"></i>
+                    </div>
+                    <h4 class="insight-title">${insight.title}</h4>
+                    <p class="insight-description">${insight.description}</p>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+
+    function getPeriodText(short = false) {
+        switch (currentPeriod) {
+            case 'month': return short ? 'bulan ini' : 'pada bulan ini';
+            case 'lastMonth': return short ? 'bulan lalu' : 'pada bulan lalu';
+            case 'year': return short ? 'tahun ini' : 'pada tahun ini';
+            default: return short ? 'sejauh ini' : 'sejauh ini';
+        }
+    }
+
+    async function exportToCSV() {
+        try {
+            const csv = await expenseService.exportToCSV();
+            
+            // Download file
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `statistik-pengeluaran-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            StatisticsUIService.showToast('Data berhasil diexport ke CSV', 'success');
+            
+        } catch (error) {
+            console.error('Error exporting CSV:', error);
+            StatisticsUIService.showToast('Gagal export ke CSV: ' + error.message, 'error');
+        }
+    }
+
+    function exportToPDF() {
+        StatisticsUIService.showToast('Fitur PDF akan datang di versi PRO', 'info');
+    }
+
+    function printReportFunction() {
+        window.print();
+    }
+
+    // Force dark mode check on every page
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.darkModeManager) {
+            console.log('Dark mode active on', window.location.pathname, 
+                       ':', window.darkModeManager.getMode());
+        }
+    });
+</script>
+</body>
+</html>

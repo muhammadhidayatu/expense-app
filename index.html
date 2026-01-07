@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#16A34A">
+    <title>ExpenSave - Dashboard</title>
+    
+    <!-- Icons & PWA -->
+    <!-- Favicon Base64 (inline) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/dark-mode.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* Custom styles for dashboard */
+        .wave-animation {
+            display: inline-block;
+            position: relative;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .wave-animation div {
+            position: absolute;
+            border: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: wave 1.5s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+        }
+        
+        .wave-animation div:nth-child(2) {
+            animation-delay: -0.5s;
+        }
+        
+        @keyframes wave {
+            0% {
+                top: 18px;
+                left: 18px;
+                width: 0;
+                height: 0;
+                opacity: 0;
+            }
+            4.9% {
+                top: 18px;
+                left: 18px;
+                width: 0;
+                height: 0;
+                opacity: 0;
+            }
+            5% {
+                top: 18px;
+                left: 18px;
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                top: 0px;
+                left: 0px;
+                width: 36px;
+                height: 36px;
+                opacity: 0;
+            }
+        }
+        
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-coins"></i>
+                    <span>ExpenSave</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" id="notificationsBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notificationBadge">3</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <br>
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <h1 class="greeting">Halo, <span id="userName">Pengguna</span>!</h1>
+                <p class="subtitle">Kelola keuangan dengan mudah dan cepat</p>
+            </section>
+
+            <!-- Stats Cards -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card today-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Hari Ini</p>
+                            <h3 class="stat-value" id="todayExpense">Rp 0</h3>
+                            <p class="stat-change" id="todayChange">+0% dari kemarin</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card monthly-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-month"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Bulan Ini</p>
+                            <h3 class="stat-value" id="monthlyExpense">Rp 0</h3>
+                            <p class="stat-change" id="monthlyChange">+0% dari bulan lalu</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="quick-actions">
+                <h2 class="section-title">Aksi Cepat</h2>
+                <div class="actions-grid">
+                    <button class="action-btn voice-btn" id="voiceInputBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <span>Input Suara</span>
+                    </button>
+                    
+                    <button class="action-btn manual-btn" id="manualInputBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-pen"></i>
+                        </div>
+                        <span>Input Manual</span>
+                    </button>
+                    
+                    <button class="action-btn insight-btn" id="insightBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <span>Lihat Insight</span>
+                    </button>
+                    
+                    <button class="action-btn export-btn" id="exportBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <span>Export Data</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Recent Expenses -->
+            <section class="recent-expenses">
+                <div class="section-header">
+                    <h2 class="section-title">Pengeluaran Terbaru</h2>
+                    <a href="history.html" class="view-all">Lihat Semua</a>
+                </div>
+                
+                <div class="expenses-list" id="recentExpenses">
+                    <!-- Skeleton loading -->
+                    <div class="expense-item skeleton" style="height: 80px; margin-bottom: 12px;"></div>
+                    <div class="expense-item skeleton" style="height: 80px; margin-bottom: 12px;"></div>
+                    <div class="expense-item skeleton" style="height: 80px;"></div>
+                </div>
+            </section>
+
+            <!-- Monthly Chart -->
+            <section class="chart-section">
+                <br>
+                <div class="section-header">
+                    <h2 class="section-title">Trend Bulan Ini</h2>
+                    <select class="chart-select" id="chartPeriod">
+                        <option value="weekly">Mingguan</option>
+                        <option value="monthly" selected>Bulanan</option>
+                        <option value="yearly">Tahunan</option>
+                    </select>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Insight Card -->
+            <section class="insight-section">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>Insight Keuangan</h3>
+                    </div>
+                    <div class="insight-content">
+                        <p id="insightText">Mulai tambahkan pengeluaran untuk mendapatkan insight</p>
+                    </div>
+                    <button class="btn-refresh" id="refreshInsight">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Statistik</span>
+            </a>
+            <a href="add-expense.html" class="nav-item">
+                <div class="nav-add-btn">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <span>Tambah</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Riwayat</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast">
+            <div class="toast-content">
+                <i class="toast-icon"></i>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+
+        <!-- Voice Input Modal -->
+        <div class="modal" id="voiceModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Input Suara</h3>
+                    <button class="modal-close" id="closeVoiceModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="voice-input-container">
+                        <div class="wave-animation" id="waveAnimation" style="display: none;">
+                            <div></div>
+                            <div></div>
+                        </div>
+                        <button class="mic-btn" id="micButton">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <p class="voice-instruction">Tekan tombol mic dan ucapkan pengeluaran Anda</p>
+                        <div class="voice-result" id="voiceResult">
+                            <p>Contoh: "Beli kopi dua puluh ribu"</p>
+                        </div>
+                        <div class="voice-actions" id="voiceActions" style="display: none;">
+                            <button class="btn-secondary" id="cancelVoice">Batal</button>
+                            <button class="btn-primary" id="saveVoice">Simpan</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="assets/js/storage-service.js"></script>
+    <script src="assets/js/expense-service.js"></script>
+    <script src="assets/js/speech-service.js"></script>
+    <script src="assets/js/chart-service.js"></script>
+    <script src="assets/js/ui-service.js"></script>
+    <script src="assets/js/app.js"></script>
+    
+    <script>
+         // Pastikan UIService tersedia secara global
+        if (typeof UIService === 'undefined') {
+            // Jika belum ada, buat instance sederhana
+            window.UIService = {
+                showLoading: function() {
+                    console.log('Loading shown');
+                },
+                hideLoading: function() {
+                    console.log('Loading hidden');
+                },
+                showToast: function(message, type) {
+                    alert(type + ': ' + message);
+                },
+                vibrate: function(pattern) {
+                    if (navigator.vibrate) {
+                        navigator.vibrate(pattern);
+                    }
+                }
+            };
+        }
+
+        // Force dark mode check on every page
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.darkModeManager) {
+            console.log('Dark mode active on', window.location.pathname, 
+                       ':', window.darkModeManager.getMode());
+        }
+    });
+
+    // FORCE REMOVE COLOR FROM ACTION BUTTONS
+function fixActionButtons() {
+    const actionButtons = document.querySelectorAll('.action-btn');
+    const actionIcons = document.querySelectorAll('.action-icon');
+    
+    actionButtons.forEach(button => {
+        button.style.backgroundColor = '';
+        button.style.borderColor = '';
+    });
+    
+    actionIcons.forEach(icon => {
+        icon.style.backgroundColor = '';
+        icon.style.color = '';
+    });
+    
+    // Jika dark mode aktif
+    if (document.documentElement.getAttribute('data-theme') === 'dark' || 
+        document.body.classList.contains('dark-mode')) {
+        
+        actionButtons.forEach(button => {
+            button.style.backgroundColor = '#2a2a2a';
+            button.style.borderColor = '#404040';
+        });
+        
+        actionIcons.forEach(icon => {
+            icon.style.backgroundColor = '#404040';
+            icon.style.color = '#e0e0e0';
+        });
+    }
+}
+
+// Jalankan saat halaman dimuat
+document.addEventListener('DOMContentLoaded', fixActionButtons);
+
+// Jalankan saat tema berubah (jika ada toggle dark mode)
+document.addEventListener('themeChanged', fixActionButtons);
+
+// Juga jalankan dengan delay untuk memastikan
+setTimeout(fixActionButtons, 100);
+setTimeout(fixActionButtons, 500);
+    </script>
+</body>
+</html>
